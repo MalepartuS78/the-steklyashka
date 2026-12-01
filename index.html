@@ -210,6 +210,26 @@
         <!-- Карточки блюд рендерятся скриптом -->
       </div>
     </section>
+
+    <!-- Атмосферный футер с адресом и ссылкой на 2ГИС -->
+    <footer class="rounded-3xl bg-white border border-slate-200/80 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 shadow-2xs">
+      <div class="space-y-1">
+        <div class="text-sm font-bold text-pine" id="footerCafeNameEl">The Стекляшка</div>
+        <p class="text-xs sm:text-sm text-slate-600" id="footerAddressEl">
+          посёлок Соты, ул. Чемпионов, 13/1 • Панорамные окна, завтраки с 10:00 до 13:00
+        </p>
+      </div>
+      <a
+        id="footerGisLink"
+        href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-cream hover:bg-emerald-50 text-pine border border-pine/20 text-xs sm:text-sm font-semibold transition shrink-0"
+      >
+        <span>Открыть в 2ГИС</span>
+        <span>↗</span>
+      </a>
+    </footer>
   </main>
 
   <!-- Плавающая панель корзины внизу экрана -->
@@ -311,6 +331,12 @@
 
       <div class="p-5 overflow-y-auto space-y-5 flex-1">
         <div id="cartItemsContainer" class="space-y-3"></div>
+
+        <!-- Умная допродажа в корзине -->
+        <div id="cartUpsellSection" class="hidden rounded-2xl bg-cream border border-slate-200/80 p-3.5 space-y-2.5">
+          <div class="text-xs font-semibold uppercase tracking-wider text-pine">Часто берут к заказу</div>
+          <div id="cartUpsellList" class="space-y-2"></div>
+        </div>
 
         <!-- Промокод -->
         <div class="space-y-1.5">
@@ -616,6 +642,18 @@
       return `${Math.max(0, Math.round(Number(amount) || 0)).toLocaleString('ru-RU')} ₽`;
     }
 
+    function getCategoryEmoji(category) {
+      const cat = String(category || '').toLowerCase();
+      if (cat.includes('завтрак')) return '🥞';
+      if (cat.includes('пицц')) return '🍕';
+      if (cat.includes('вафл')) return '🧇';
+      if (cat.includes('напит') || cat.includes('чай') || cat.includes('кофе')) return '🍵';
+      if (cat.includes('салат')) return '🥗';
+      if (cat.includes('суп')) return '🍲';
+      if (cat.includes('десерт')) return '🍰';
+      return '🍽️';
+    }
+
     function showInfoBanner(text, tone = 'info') {
       const banner = document.getElementById('infoBanner');
       if (!banner) return;
@@ -743,11 +781,22 @@
       const cafeName = state.settings.cafe_name || APP_CONFIG.DEFAULT_CAFE_NAME;
       const address = state.settings.address || APP_CONFIG.DEFAULT_ADDRESS;
       const kitchenStatus = state.settings.kitchen_status || 'Принимаем заказы';
+      const gisUrl = state.settings.gis_url || APP_CONFIG.DEFAULT_GIS_URL;
+      const startLabel = String(state.settings.breakfast_start || '10:00').trim() || '10:00';
+      const endLabel = String(state.settings.breakfast_end || '13:00').trim() || '13:00';
 
       document.title = `${cafeName} — Кафе и неаполитанская пицца`;
       document.getElementById('cafeNameEl').textContent = cafeName;
       document.getElementById('cafeAddressEl').textContent = address;
       document.getElementById('kitchenStatusBadge').textContent = kitchenStatus;
+
+      const footerNameEl = document.getElementById('footerCafeNameEl');
+      const footerAddrEl = document.getElementById('footerAddressEl');
+      const footerGisEl = document.getElementById('footerGisLink');
+      if (footerNameEl) footerNameEl.textContent = cafeName;
+      if (footerAddrEl) footerAddrEl.textContent = `${address} • Завтраки с ${startLabel} до ${endLabel}`;
+      if (footerGisEl && gisUrl) footerGisEl.href = gisUrl;
+
       syncTimeContextBanner();
     }
 
@@ -810,6 +859,7 @@
         const card = document.createElement('article');
         card.className = 'rounded-2xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between';
 
+        const hasPhoto = Boolean(String(item.image_url || '').trim());
         const fallbackImg = `https://placehold.co/600x400/1b4332/ffffff?text=${encodeURIComponent(item.title.slice(0, 18))}`;
         const hitBadge = item.is_hit
           ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-900">Любимое у гостей</span>'
@@ -818,8 +868,8 @@
           ? `<span class="text-xs font-medium text-slate-400">${escapeHtml(item.weight_g)}</span>`
           : '';
 
-        card.innerHTML = `
-          <div>
+        const mediaBlock = hasPhoto
+          ? `
             <div class="relative h-44 bg-slate-100">
               <img
                 src="${escapeAttr(item.image_url)}"
@@ -832,6 +882,35 @@
                 ${hitBadge}
               </div>
             </div>
+          `
+          : `
+            <div class="relative h-36 bg-gradient-to-br from-cream via-emerald-50/60 to-amber-50/70 border-b border-slate-100 px-4 pt-9 pb-3 flex flex-col justify-between">
+              <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                ${hitBadge}
+              </div>
+              <div class="flex items-end justify-between gap-2">
+                <span class="text-2xl leading-none select-none">${getCategoryEmoji(item.category)}</span>
+                <span class="text-[11px] font-medium text-slate-400">Фото готовится</span>
+              </div>
+            </div>
+          `;
+
+        const quickAddBtn = item.modifiers.length === 0
+          ? `
+            <button
+              type="button"
+              data-quick-add="${escapeAttr(item.id)}"
+              title="Быстро добавить в корзину"
+              class="quick-add-btn w-9 h-9 rounded-xl bg-cream hover:bg-emerald-100 text-pine border border-pine/20 text-base font-bold flex items-center justify-center transition active:scale-95"
+            >
+              +
+            </button>
+          `
+          : '';
+
+        card.innerHTML = `
+          <div>
+            ${mediaBlock}
             <div class="p-4 space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-[11px] font-semibold uppercase tracking-wider text-pine/80">${escapeHtml(item.category)}</span>
@@ -841,24 +920,45 @@
               <p class="text-xs sm:text-sm text-slate-600 line-clamp-2 leading-relaxed">${escapeHtml(item.description)}</p>
             </div>
           </div>
-          <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-3">
+          <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2">
             <div class="flex items-baseline gap-2">
               <span class="text-base font-bold text-slate-900">${formatRub(item.price)}</span>
               ${item.old_price ? `<span class="text-xs line-through text-slate-400">${formatRub(item.old_price)}</span>` : ''}
             </div>
-            <button
-              type="button"
-              data-dish-id="${escapeAttr(item.id)}"
-              class="select-dish-btn px-4 py-2 rounded-xl bg-pine hover:bg-pineDark text-white text-xs sm:text-sm font-semibold transition active:scale-95"
-            >
-              ${item.modifiers.length > 0 ? 'Выбрать' : 'В корзину'}
-            </button>
+            <div class="flex items-center gap-1.5">
+              ${quickAddBtn}
+              <button
+                type="button"
+                data-dish-id="${escapeAttr(item.id)}"
+                class="select-dish-btn px-4 py-2 rounded-xl bg-pine hover:bg-pineDark text-white text-xs sm:text-sm font-semibold transition active:scale-95"
+              >
+                ${item.modifiers.length > 0 ? 'Выбрать' : 'В корзину'}
+              </button>
+            </div>
           </div>
         `;
 
         card.querySelector('.select-dish-btn').addEventListener('click', () => openDishModal(item));
+        const quickBtn = card.querySelector('.quick-add-btn');
+        if (quickBtn) {
+          quickBtn.addEventListener('click', () => quickAddDishToCart(item));
+        }
         grid.appendChild(card);
       });
+    }
+
+    function quickAddDishToCart(dish) {
+      state.cart.push({
+        uid: `${dish.id}-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: dish.id,
+        title: dish.title,
+        unitPrice: Number(dish.price || 0),
+        qty: 1,
+        modifiers: [],
+        comment: ''
+      });
+      saveJson(STORAGE_KEYS.CART, state.cart);
+      updateCartUi();
     }
 
     function openDishModal(dish) {
@@ -1094,6 +1194,55 @@
         discountRow.classList.remove('flex');
       }
       document.getElementById('finalTotalEl').textContent = formatRub(total);
+
+      renderCartUpsell();
+    }
+
+    function renderCartUpsell() {
+      const section = document.getElementById('cartUpsellSection');
+      const list = document.getElementById('cartUpsellList');
+      if (!section || !list) return;
+
+      if (state.cart.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      const inCartIds = new Set(state.cart.map(i => i.id));
+      const suggestions = state.menu
+        .filter(item => !inCartIds.has(item.id) && (
+          item.category.toLowerCase().includes('напит') ||
+          item.category.toLowerCase().includes('вафл') ||
+          item.is_hit
+        ))
+        .slice(0, 2);
+
+      if (suggestions.length === 0) {
+        section.classList.add('hidden');
+        return;
+      }
+
+      section.classList.remove('hidden');
+      list.innerHTML = '';
+
+      suggestions.forEach(sug => {
+        const row = document.createElement('div');
+        row.className = 'flex items-center justify-between gap-2 bg-white rounded-xl border border-slate-200/70 px-3 py-2';
+        row.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-xs font-semibold text-slate-900 truncate">${escapeHtml(sug.title)}</div>
+            <div class="text-[11px] font-bold text-pine">${formatRub(sug.price)}</div>
+          </div>
+          <button
+            type="button"
+            class="px-2.5 py-1.5 rounded-lg bg-pine/10 hover:bg-pine hover:text-white text-pine text-xs font-semibold transition shrink-0"
+          >
+            + Добавить
+          </button>
+        `;
+        row.querySelector('button').addEventListener('click', () => quickAddDishToCart(sug));
+        list.appendChild(row);
+      });
     }
 
     function applyPromoCode(codeRaw) {
@@ -1360,12 +1509,25 @@
       });
 
       document.getElementById('installPwaBtn').addEventListener('click', async () => {
-        if (!state.deferredInstallPrompt) return;
-        state.deferredInstallPrompt.prompt();
-        await state.deferredInstallPrompt.userChoice;
-        state.deferredInstallPrompt = null;
-        document.getElementById('installPwaBtn').classList.add('hidden');
+        if (state.deferredInstallPrompt) {
+          state.deferredInstallPrompt.prompt();
+          await state.deferredInstallPrompt.userChoice;
+          state.deferredInstallPrompt = null;
+          document.getElementById('installPwaBtn').classList.add('hidden');
+          return;
+        }
+        showStatusModal(
+          'Как добавить на экран смартфона',
+          'В Safari на iPhone нажмите кнопку «Поделиться» (квадрат со стрелкой) и выберите «На экран «Домой»». В Chrome на Android — меню браузера → «Добавить на главный экран».'
+        );
       });
+
+      // Показываем кнопку установки на мобильных экранах даже до события beforeinstallprompt (полезно для iOS)
+      if (/iphone|ipad|ipod|android/i.test(navigator.userAgent)) {
+        const installBtn = document.getElementById('installPwaBtn');
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      }
 
       // Регистрация Service Worker через Blob URL для автономной работы в одном файле
       if ('serviceWorker' in navigator) {

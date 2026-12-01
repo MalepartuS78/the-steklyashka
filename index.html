@@ -132,13 +132,13 @@
     <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
       <div class="rounded-2xl bg-gradient-to-br from-pine to-pineDark text-white p-4 sm:p-5 shadow-sm flex flex-col justify-between">
         <div>
-          <span class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-100 mb-2">
+          <span id="timeBannerBadgeEl" class="inline-block px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-white/15 text-emerald-100 mb-2">
             Завтраки с 10:00 до 13:00
           </span>
-          <h2 class="text-base sm:text-lg font-bold leading-snug">
+          <h2 id="timeBannerTitleEl" class="text-base sm:text-lg font-bold leading-snug">
             Уютное утро у панорамных окон в посёлке Соты
           </h2>
-          <p class="text-xs sm:text-sm text-emerald-100/90 mt-1">
+          <p id="timeBannerDescEl" class="text-xs sm:text-sm text-emerald-100/90 mt-1">
             Сырники из фермерского творога, свежий кофе и предзаказ к вашему визиту.
           </p>
         </div>
@@ -673,48 +673,47 @@
         } else {
           applyPayload(FALLBACK_DATA);
           showInfoBanner('Не удалось загрузить данные из Google Таблицы — отображено базовое меню.', 'warn');
-        }
-      }
+    function parseHourFromTimeStr(timeStr, fallbackHour) {
+      const match = String(timeStr || '').trim().match(/^(\d{1,2})/);
+      if (!match) return fallbackHour;
+      const hour = Number(match[1]);
+      return Number.isFinite(hour) && hour >= 0 && hour <= 23 ? hour : fallbackHour;
     }
 
-    function applyPayload(data) {
-      if (data.settings && Object.keys(data.settings).length > 0) {
-        state.settings = { ...FALLBACK_DATA.settings, ...data.settings };
-      }
-
-      const rawMenu = Array.isArray(data.menu) && data.menu.length > 0 ? data.menu : FALLBACK_DATA.menu;
-      state.menu = rawMenu
-        .filter(item => item && item.title && isTruthy(item.is_available !== undefined ? item.is_available : true))
-        .map((item, idx) => ({
-          id: String(item.id || `item-${idx}`),
-          category: String(item.category || 'Основное').trim(),
-          title: String(item.title || '').trim(),
-          description: String(item.description || '').trim(),
-          weight_g: String(item.weight_g || '').trim(),
-          price: Number(item.price || 0),
-          old_price: item.old_price ? Number(item.old_price) : null,
-          image_url: String(item.image_url || '').trim() || `https://placehold.co/600x400/1b4332/ffffff?text=${encodeURIComponent(String(item.title || 'Блюдо').slice(0, 18))}`,
-          is_hit: isTruthy(item.is_hit),
-          modifiers: parseModifiers(item.modifiers_json)
-        }));
-
-      if (Array.isArray(data.promos) && data.promos.length > 0) {
-        state.promos = data.promos.filter(p => p && isTruthy(p.is_active !== undefined ? p.is_active : true));
-      }
-
-      // Умный выбор раздела завтраков с 10:00 до 13:00 при первом открытии
+    function isBreakfastWindowNow() {
+      const startHour = parseHourFromTimeStr(state.settings.breakfast_start, 10);
+      const endHour = parseHourFromTimeStr(state.settings.breakfast_end, 13);
       const currentHour = new Date().getHours();
-      const hasBreakfast = state.menu.some(m => m.category.toLowerCase().includes('завтрак'));
-      if (state.selectedCategory === 'Все' && currentHour >= 10 && currentHour < 13 && hasBreakfast) {
-        const bfCat = state.menu.find(m => m.category.toLowerCase().includes('завтрак')).category;
-        state.selectedCategory = bfCat;
+      if (startHour === endHour) return false;
+      if (startHour < endHour) {
+        return currentHour >= startHour && currentHour < endHour;
       }
+      return currentHour >= startHour || currentHour < endHour;
+    }
 
-      syncSettingsUi();
-      renderCategories();
-      renderMenu();
-      updateCartUi();
-      updateLoyaltyUi();
+    function syncTimeContextBanner() {
+      const startLabel = String(state.settings.breakfast_start || '10:00').trim() || '10:00';
+      const endLabel = String(state.settings.breakfast_end || '13:00').trim() || '13:00';
+      const isBreakfast = isBreakfastWindowNow();
+
+      const badgeEl = document.getElementById('timeBannerBadgeEl');
+      const titleEl = document.getElementById('timeBannerTitleEl');
+      const descEl = document.getElementById('timeBannerDescEl');
+      const actionBtn = document.getElementById('jumpBreakfastBtn');
+
+      if (!badgeEl || !titleEl || !descEl || !actionBtn) return;
+
+      if (isBreakfast) {
+        badgeEl.textContent = `Завтраки с ${startLabel} до ${endLabel}`;
+        titleEl.textContent = 'Уютное утро у панорамных окон в посёлке Соты';
+        descEl.textContent = 'Сырники из фермерского творога, свежий кофе и предзаказ к вашему визиту.';
+        actionBtn.textContent = 'Перейти к завтракам →';
+      } else {
+        badgeEl.textContent = 'Неаполитанская пицца и горячий ужин';
+        titleEl.textContent = 'Тёплый вечер и любимые блюда в посёлке Соты';
+        descEl.textContent = 'Неаполитанская пицца, бельгийские вафли и авторские чаи с доставкой, самовывозом или в зале.';
+        actionBtn.textContent = 'Перейти к пицце →';
+      }
     }
 
     function syncSettingsUi() {
@@ -726,6 +725,7 @@
       document.getElementById('cafeNameEl').textContent = cafeName;
       document.getElementById('cafeAddressEl').textContent = address;
       document.getElementById('kitchenStatusBadge').textContent = kitchenStatus;
+      syncTimeContextBanner();
     }
 
     function renderCategories() {
@@ -1204,8 +1204,13 @@
       document.getElementById('refreshMenuBtn').addEventListener('click', () => loadAppData(true));
 
       document.getElementById('jumpBreakfastBtn').addEventListener('click', () => {
-        const bf = state.menu.find(m => m.category.toLowerCase().includes('завтрак'));
-        state.selectedCategory = bf ? bf.category : 'Все';
+        if (isBreakfastWindowNow()) {
+          const bf = state.menu.find(m => m.category.toLowerCase().includes('завтрак'));
+          state.selectedCategory = bf ? bf.category : 'Все';
+        } else {
+          const pizza = state.menu.find(m => m.category.toLowerCase().includes('пицц'));
+          state.selectedCategory = pizza ? pizza.category : 'Все';
+        }
         renderCategories();
         renderMenu();
         document.getElementById('activeCategoryTitle').scrollIntoView({ behavior: 'smooth', block: 'start' });

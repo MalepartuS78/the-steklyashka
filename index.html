@@ -1796,7 +1796,11 @@
       }
 
       try {
-        const res = await fetch(APP_CONFIG.GAS_WEB_APP_URL, { method: 'GET' });
+        const cacheBuster = forceRefresh ? (APP_CONFIG.GAS_WEB_APP_URL.includes('?') ? '&' : '?') + '_ts=' + now : '';
+        const res = await fetch(`${APP_CONFIG.GAS_WEB_APP_URL}${cacheBuster}`, {
+          method: 'GET',
+          cache: forceRefresh ? 'reload' : 'default'
+        });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const payload = await res.json();
         if (!payload || !payload.ok) {
@@ -2527,12 +2531,12 @@
         btn.addEventListener('click', () => updateOrderTypeUi(btn.dataset.orderType));
       });
 
-      document.getElementById('searchInput').addEventListener('input', (e) => {
-        state.searchQuery = e.target.value;
-        renderMenu();
+      document.getElementById('refreshMenuBtn').addEventListener('click', () => {
+        try {
+          localStorage.removeItem(STORAGE_KEYS.CACHE);
+        } catch (err) {}
+        loadAppData(true);
       });
-
-      document.getElementById('refreshMenuBtn').addEventListener('click', () => loadAppData(true));
 
       document.getElementById('jumpBreakfastBtn').addEventListener('click', () => {
         if (isBreakfastWindowNow()) {

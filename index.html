@@ -72,11 +72,11 @@
 
   <!-- Верхняя шапка приложения -->
   <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
-      <div class="min-w-0">
-        <div class="flex items-center gap-2">
-          <span id="cafeNameEl" class="text-lg sm:text-xl font-bold text-pine tracking-tight truncate">The Стекляшка</span>
-          <span id="kitchenStatusBadge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-emerald-100 text-emerald-800 shrink-0">
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-4 py-3 flex items-center justify-between gap-2.5 sm:gap-3">
+      <div class="min-w-0 flex-1">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <span id="cafeNameEl" class="text-base sm:text-xl font-bold text-pine tracking-tight whitespace-nowrap">The Стекляшка</span>
+          <span id="kitchenStatusBadge" class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] sm:text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap">
             Принимаем заказы
           </span>
         </div>
@@ -85,18 +85,18 @@
         </p>
       </div>
 
-      <div class="flex items-center gap-2 shrink-0">
+      <div class="flex items-center gap-1.5 sm:gap-2 shrink-0">
         <button
           id="installPwaBtn"
           type="button"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-sm"
+          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-sm whitespace-nowrap"
         >
           <span>+ На экран</span>
         </button>
         <button
           id="openLoyaltyBtn"
           type="button"
-          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200/80 hover:bg-amber-100 transition"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200/80 hover:bg-amber-100 transition whitespace-nowrap"
         >
           <span>Карта гостя</span>
           <span id="stampCountBadge" class="px-1.5 py-0.5 rounded-full bg-amberWarm text-white text-[11px] font-bold">0/6</span>
@@ -637,10 +637,6 @@
       return '🍽️';
     }
 
-    /**
-     * Нормализует строковые значения времени из Google Таблиц
-     * (включая ISO-строки вида 1899-12-30T05:57:27.000Z) в чистый формат HH:MM.
-     */
     function formatTimeLabel(rawTime, fallbackLabel) {
       const str = String(rawTime || '').trim();
       if (!str) return fallbackLabel;

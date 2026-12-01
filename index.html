@@ -80,7 +80,7 @@
             Принимаем заказы
           </span>
         </div>
-        <p id="cafeAddressEl" class="text-xs text-slate-500 truncate mt-0.5">
+        <p id="cafeAddressEl" class="text-xs text-slate-500 mt-0.5 leading-snug">
           посёлок Соты, ул. Чемпионов, 13/1
         </p>
       </div>
@@ -89,7 +89,7 @@
         <button
           id="installPwaBtn"
           type="button"
-          class="hidden sm:inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-sm whitespace-nowrap"
+          class="inline-flex items-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-sm whitespace-nowrap"
         >
           <span>+ На экран</span>
         </button>
@@ -868,7 +868,7 @@
       const countEl = document.getElementById('menuCountEl');
       const items = getFilteredMenu();
 
-      titleEl.textContent = state.selectedCategory === 'Все' ? 'Меню «The Стекляшка»' : state.selectedCategory;
+      titleEl.textContent = state.selectedCategory === 'Все' ? 'Меню' : state.selectedCategory;
       countEl.textContent = `${items.length} поз.`;
 
       if (items.length === 0) {
@@ -1523,12 +1523,42 @@
         installBtn.classList.add('inline-flex');
       });
 
-      document.getElementById('installPwaBtn').addEventListener('click', async () => {
-        if (!state.deferredInstallPrompt) return;
-        state.deferredInstallPrompt.prompt();
-        await state.deferredInstallPrompt.userChoice;
+      window.addEventListener('appinstalled', () => {
         state.deferredInstallPrompt = null;
-        document.getElementById('installPwaBtn').classList.add('hidden');
+        const installBtn = document.getElementById('installPwaBtn');
+        if (installBtn) installBtn.classList.add('hidden');
+      });
+
+      document.getElementById('installPwaBtn').addEventListener('click', async () => {
+        if (state.deferredInstallPrompt) {
+          state.deferredInstallPrompt.prompt();
+          await state.deferredInstallPrompt.userChoice;
+          state.deferredInstallPrompt = null;
+          return;
+        }
+
+        const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+        if (isStandalone) {
+          showStatusModal('Приложение уже установлено', '«The Стекляшка» уже открыта в отдельном окне приложения.', true);
+          return;
+        }
+
+        const ua = navigator.userAgent || '';
+        const isIos = /iPad|iPhone|iPod/.test(ua) && !window.MSStream;
+        if (isIos) {
+          showStatusModal(
+            'Как добавить на экран iPhone',
+            'В Safari нажмите кнопку «Поделиться» (квадрат со стрелкой вверх), пролистайте вниз и выберите «На экран «Домой».',
+            true
+          );
+          return;
+        }
+
+        showStatusModal(
+          'Установка приложения',
+          'Чтобы сохранить «The Стекляшка» на устройство, откройте меню браузера (⋮ или значок установки в адресной строке) и выберите «Установить приложение» или «Добавить на главный экран».',
+          true
+        );
       });
 
       if ('serviceWorker' in navigator) {

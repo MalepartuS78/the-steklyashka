@@ -2,45 +2,48 @@
 <html lang="ru">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>The Стекляшка — Кафе, пицца и завтраки в посёлке Соты</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <meta name="theme-color" content="#1b4332" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="The Стекляшка" />
+  <title>The Стекляшка — Кафе и пицца в посёлке Соты</title>
   <link rel="manifest" href="manifest.json" />
-  <link rel="apple-touch-icon" href="icon-192.png" />
-
-  <!-- Шрифт Inter -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
-
-  <!-- Tailwind CSS -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif']
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
           },
           colors: {
-            pine: '#1b4332',
-            pineDark: '#102a1f',
-            amberWarm: '#b45309',
-            creamBg: '#faf8f5'
+            pine: {
+              50: '#f2f7f4',
+              100: '#dfece5',
+              700: '#245540',
+              800: '#1b4332',
+              900: '#102a1f',
+            },
+            cream: '#faf8f5',
+            amberwarm: '#b45309',
           }
         }
       }
     };
   </script>
-
   <style>
-    .glass-header {
-      background: rgba(250, 248, 245, 0.9);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #faf8f5;
+      color: #0f172a;
+      -webkit-tap-highlight-color: transparent;
+      overflow-x: hidden;
     }
+    /* Скрытие полосы прокрутки для горизонтальных вкладок категорий */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -48,132 +51,151 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    @keyframes modalIn {
-      from {
-        opacity: 0;
-        transform: translateY(10px) scale(0.98);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0) scale(1);
-      }
+    /* Плавная анимация модальных окон */
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
     }
-    .animate-modal {
-      animation: modalIn 0.18s ease-out;
+    @keyframes slideUp {
+      from { transform: translateY(20px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .modal-backdrop {
+      animation: fadeIn 0.18s ease-out forwards;
+    }
+    .modal-panel {
+      animation: slideUp 0.22s ease-out forwards;
     }
   </style>
 </head>
-<body class="bg-creamBg text-slate-900 font-sans antialiased pb-24 selection:bg-pine selection:text-white">
-  <!-- Верхняя шапка приложения в стиле современных фудтех-сервисов -->
-  <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-2.5 pb-2.5 space-y-2">
-      <!-- Уровень 1: Бренд-знак с полным названием слева и компактный блок действий справа -->
-      <div class="flex items-center justify-between gap-1.5">
-        <div class="flex items-center gap-2 shrink-0">
-          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-pine text-amber-200 flex items-center justify-center shrink-0 shadow-xs" aria-hidden="true">
-            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-              <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
-              <line x1="12" y1="4.5" x2="12" y2="19.5" />
-              <line x1="3.5" y1="12" x2="20.5" y2="12" />
+<body class="min-h-screen flex flex-col pb-28">
+
+  <!-- Всплывающее уведомление (Toast) вместо alert() -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-[100] flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- Компактная закреплённая шапка по стандарту индустрии -->
+  <header class="sticky top-0 z-30 bg-[#faf8f5]/95 backdrop-blur-md border-b border-stone-200/80">
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-5 pt-2.5 pb-3 space-y-2.5">
+
+      <!-- Строка 1: Фирменный знак, полное название заведения и компактные кнопки справа -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-xl bg-pine-800 text-amber-200 flex items-center justify-center shrink-0 shadow-sm" aria-hidden="true">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <rect x="3" y="4" width="18" height="16" rx="3"></rect>
+              <line x1="12" y1="4" x2="12" y2="20"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
             </svg>
           </div>
-          <span id="cafeNameEl" class="text-[15px] sm:text-xl font-bold text-pine tracking-tight whitespace-nowrap">The Стекляшка</span>
+          <h1 id="cafeNameEl" class="text-[17px] sm:text-xl font-extrabold tracking-tight text-pine-900 whitespace-nowrap">
+            The Стекляшка
+          </h1>
         </div>
 
-        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
+        <div class="flex items-center gap-1.5 shrink-0">
+          <!-- Кнопка установки на экран (скрывается автоматически в standalone-режиме без пустых дыр) -->
           <button
-            id="installPwaBtn"
+            id="installAppBtn"
             type="button"
-            title="Добавить приложение на экран"
-            class="inline-flex items-center justify-center gap-1 w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-2xs whitespace-nowrap"
+            class="hidden items-center gap-1 px-2.5 py-1.5 rounded-full bg-pine-800 hover:bg-pine-900 text-white text-xs font-semibold transition shadow-sm"
+            title="Добавить на экран смартфона"
           >
-            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M12 3v12" />
-              <path d="m7 10 5 5 5-5" />
-              <path d="M5 21h14" />
-            </svg>
-            <span class="hidden sm:inline">На экран</span>
+            <span>+ На экран</span>
           </button>
 
+          <!-- Мои заказы -->
           <button
             id="openMyOrdersBtn"
             type="button"
-            class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-200/90 hover:bg-slate-50 transition shadow-2xs whitespace-nowrap"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-slate-800 text-xs font-semibold transition shadow-xs"
           >
-            <svg class="w-3.5 h-3.5 text-pine shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-              <path d="M3 6h18" />
-              <path d="M16 10a4 4 0 0 1-8 0" />
+            <svg class="w-3.5 h-3.5 text-pine-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <path d="M16 10a4 4 0 0 1-8 0"></path>
             </svg>
-            <span class="sm:hidden">Заказы</span>
-            <span class="hidden sm:inline">Мои заказы</span>
-            <span id="activeOrdersBadge" class="hidden px-1.5 py-0.5 rounded-full bg-pine text-white text-[10px] font-bold leading-none">0</span>
+            <span>Заказы</span>
+            <span id="activeOrdersBadge" class="hidden px-1.5 py-0.5 text-[10px] font-bold rounded-full bg-pine-800 text-white leading-none">0</span>
           </button>
 
+          <!-- Карта гостя -->
           <button
             id="openLoyaltyBtn"
             type="button"
-            aria-label="Карта гостя"
-            class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-200/90 hover:bg-amber-100 transition whitespace-nowrap"
+            class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-full bg-amber-50 hover:bg-amber-100/80 border border-amber-200/90 text-amber-950 text-xs font-semibold transition shadow-xs"
           >
-            <svg class="w-3.5 h-3.5 text-amberWarm shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
-              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
-              <line x1="6" y1="2" x2="6" y2="4" />
-              <line x1="10" y1="2" x2="10" y2="4" />
-              <line x1="14" y1="2" x2="14" y2="4" />
+            <svg class="w-3.5 h-3.5 text-amber-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 8h1a4 4 0 0 1 0 8h-1"></path>
+              <path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"></path>
+              <line x1="6" y1="1" x2="6" y2="4"></line>
+              <line x1="10" y1="1" x2="10" y2="4"></line>
+              <line x1="14" y1="1" x2="14" y2="4"></line>
             </svg>
             <span class="hidden sm:inline">Карта гостя</span>
-            <span id="stampCountBadge" class="px-1.5 py-0.5 rounded-full bg-amberWarm text-white text-[10px] sm:text-[11px] font-bold leading-none">0/6</span>
+            <span id="headerStampCount" class="px-1.5 py-0.5 text-[11px] font-bold rounded-full bg-amber-700 text-white leading-none">0/6</span>
           </button>
         </div>
       </div>
 
-      <!-- Уровень 2: Полный адрес в 2ГИС и статус приёма заказов без обрезки -->
-      <div class="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 text-[11px] sm:text-xs">
+      <!-- Строка 2: Кликабельный адрес (2ГИС) и динамический статус работы кафе -->
+      <div class="flex items-center justify-between gap-2 text-[11.5px] sm:text-xs">
         <a
-          id="headerGisLink"
+          id="headerAddressLink"
           href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 text-slate-600 hover:text-pine transition"
+          class="inline-flex items-center gap-1 text-slate-600 hover:text-pine-800 transition min-w-0"
         >
-          <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
-            <circle cx="12" cy="10" r="3" />
+          <svg class="w-3.5 h-3.5 text-pine-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+            <circle cx="12" cy="10" r="3"></circle>
           </svg>
-          <span id="cafeAddressEl">посёлок Соты, ул. Чемпионов, 13/1</span>
+          <span id="cafeAddressEl" class="leading-tight">посёлок Соты, ул. Чемпионов, 13/1</span>
         </a>
 
-        <span class="inline-flex items-center gap-1.5 font-medium text-emerald-800 shrink-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span id="kitchenStatusWrapper" class="inline-flex items-center gap-1.5 font-medium text-emerald-800 shrink-0">
+          <span id="kitchenStatusDot" class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span id="kitchenStatusBadge">Принимаем заказы</span>
         </span>
       </div>
 
-      <!-- Уровень 3: Однострочный сегментный переключатель способа получения -->
-      <div class="grid grid-cols-3 gap-1 bg-slate-200/75 p-1 rounded-2xl">
-        <button type="button" data-order-type="Доставка" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-pine shadow-xs whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11" />
-            <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2" />
-            <circle cx="7" cy="18" r="2" />
-            <circle cx="17" cy="18" r="2" />
+      <!-- Строка 3: Однострочный сегментный переключатель сценария заказа -->
+      <div class="grid grid-cols-3 gap-1 p-1 rounded-2xl bg-stone-200/75" role="tablist" aria-label="Способ получения заказа">
+        <button
+          type="button"
+          data-order-type="Доставка"
+          class="order-type-tab flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white text-pine-900 shadow-xs"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="1" y="3" width="15" height="13" rx="2"></rect>
+            <polygon points="16 8 20 8 23 11 23 16 16 16 16 8"></polygon>
+            <circle cx="5.5" cy="18.5" r="2.5"></circle>
+            <circle cx="18.5" cy="18.5" r="2.5"></circle>
           </svg>
           <span>Доставка</span>
         </button>
-        <button type="button" data-order-type="С собой" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
-            <path d="M3 6h18" />
+
+        <button
+          type="button"
+          data-order-type="С собой"
+          class="order-type-tab flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
           </svg>
           <span>С собой</span>
         </button>
-        <button type="button" data-order-type="В зале" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap">
-          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
-            <path d="M7 2v20" />
-            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+
+        <button
+          type="button"
+          data-order-type="В зале"
+          class="order-type-tab flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900"
+        >
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"></path>
+            <path d="M7 2v20"></path>
+            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"></path>
           </svg>
           <span>В зале</span>
         </button>
@@ -181,346 +203,483 @@
     </div>
   </header>
 
-  <main class="max-w-5xl mx-auto px-4 pt-4 space-y-5">
-    <!-- Уведомление о статусе загрузки данных / режиме работы -->
-    <div id="infoBanner" class="hidden rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3"></div>
+  <!-- Основной контент -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-3.5 sm:px-5 pt-4 space-y-5">
 
-    <!-- Адаптивный баннер времени суток и акций -->
-    <section class="grid grid-cols-1 md:grid-cols-2 gap-3">
-      <div id="timeHeroCard" class="rounded-3xl p-5 bg-gradient-to-br from-pine to-pineDark text-white shadow-sm flex flex-col justify-between">
-        <div>
-          <span id="timeHeroBadge" class="inline-block text-xs font-medium px-2.5 py-1 rounded-full bg-white/15 text-emerald-100 mb-2">
-            Меню по времени суток
-          </span>
-          <h1 id="timeHeroTitle" class="text-lg sm:text-xl font-bold leading-snug">
-            Добро пожаловать в The Стекляшку
-          </h1>
-          <p id="timeHeroSubtitle" class="text-xs sm:text-sm text-emerald-100/90 mt-1.5 leading-relaxed">
-            Уютные завтраки с 10:00 до 13:00, неаполитанская пицца, вафли и авторские чаи в посёлке Соты.
-          </p>
-        </div>
-        <div class="mt-4 flex items-center gap-2">
-          <button id="heroQuickActionBtn" type="button" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-amber-400 text-slate-950 hover:bg-amber-300 transition">
-            Открыть рекомендуемое
+    <!-- Динамический Hero-баннер по времени суток -->
+    <section id="timeHeroBanner" class="rounded-3xl bg-pine-800 text-white p-5 sm:p-6 shadow-sm relative overflow-hidden">
+      <div class="relative z-10 space-y-2.5 max-w-lg">
+        <span id="heroKicker" class="inline-block px-3 py-1 rounded-full bg-white/15 text-amber-200 text-xs font-semibold">
+          Неаполитанская пицца и горячий ужин
+        </span>
+        <h2 id="heroTitle" class="text-xl sm:text-2xl font-extrabold leading-snug">
+          Тёплый вечер и любимые блюда в посёлке Соты
+        </h2>
+        <p id="heroSubtitle" class="text-xs sm:text-sm text-pine-100 leading-relaxed">
+          Неаполитанская пицца, бельгийские вафли и авторские чаи с доставкой, самовывозом или в зале.
+        </p>
+        <div class="pt-1">
+          <button
+            id="heroActionBtn"
+            type="button"
+            class="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-200 hover:text-white underline underline-offset-4 transition"
+          >
+            Перейти к пицце →
           </button>
         </div>
       </div>
+      <!-- Декоративный акцент панорамного окна -->
+      <div class="hidden sm:block absolute -right-6 -bottom-6 w-40 h-40 rounded-3xl border-2 border-amber-200/20 rotate-12 pointer-events-none"></div>
+    </section>
 
-      <div class="rounded-3xl p-5 bg-amber-50 border border-amber-200/80 flex flex-col justify-between">
-        <div>
-          <span class="inline-block text-xs font-semibold px-2.5 py-1 rounded-full bg-amber-200/70 text-amber-950 mb-2">
-            Специальное предложение
-          </span>
-          <h2 id="promoBannerTitle" class="text-base sm:text-lg font-bold text-slate-900">
-            Скидка 10% на первый заказ через приложение
-          </h2>
-          <p id="promoBannerDesc" class="text-xs sm:text-sm text-slate-600 mt-1.5 leading-relaxed">
-            Используйте промокод <span class="font-bold text-amberWarm">SOTI10</span> в корзине или копите напитки по карте гостя.
-          </p>
-        </div>
-        <div class="mt-4 flex items-center justify-between gap-2">
-          <button id="applyQuickPromoBtn" type="button" class="text-xs font-semibold px-3.5 py-2 rounded-xl bg-amberWarm text-white hover:bg-amber-800 transition">
-            Применить SOTI10
-          </button>
-          <button id="refreshMenuBtn" type="button" class="text-xs font-medium text-slate-600 hover:text-pine underline underline-offset-2">
-            Обновить меню
-          </button>
-        </div>
+    <!-- Карточка акции / промокода -->
+    <section id="promoBannerCard" class="rounded-3xl bg-amber-50/90 border border-amber-200/80 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
+      <div class="space-y-1">
+        <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-200/70 text-amber-950 text-[11px] font-bold">
+          Промокод и бонусы
+        </span>
+        <h3 id="promoBannerTitle" class="text-base sm:text-lg font-extrabold text-slate-900">
+          Скидка 10% по промокоду SOTI10
+        </h3>
+        <p id="promoBannerDesc" class="text-xs sm:text-sm text-slate-600">
+          Скидка 10% на первый заказ через приложение в посёлке Соты
+        </p>
+      </div>
+      <div class="flex items-center gap-3 shrink-0">
+        <button
+          id="applyBannerPromoBtn"
+          type="button"
+          class="px-4 py-2.5 rounded-2xl bg-amber-700 hover:bg-amber-800 text-white text-xs sm:text-sm font-bold transition shadow-xs"
+        >
+          Применить SOTI10
+        </button>
+        <button
+          id="refreshMenuBtn"
+          type="button"
+          class="text-xs font-semibold text-slate-600 hover:text-pine-800 underline underline-offset-4 transition"
+        >
+          Обновить меню
+        </button>
       </div>
     </section>
 
-    <!-- Поиск и горизонтальные чипсы категорий -->
+    <!-- Поиск по меню и навигация по категориям -->
     <section class="space-y-3">
       <div class="relative">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"></circle>
+          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+        </svg>
         <input
           id="searchInput"
           type="search"
-          placeholder="Найти пиццу, вафли, суп или чай..."
-          class="w-full rounded-2xl bg-white border border-slate-200 px-4 py-3 text-sm placeholder:text-slate-400 focus:outline-none focus:border-pine focus:ring-2 focus:ring-pine/15 transition"
+          placeholder="Найти пиццу, сырники, вафли или облепиховый чай..."
+          class="w-full pl-10 pr-4 py-3 rounded-2xl bg-white border border-stone-200 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-pine-700 focus:ring-2 focus:ring-pine-700/15 transition"
         />
       </div>
 
-      <div id="categoryChipsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar py-1"></div>
+      <!-- Горизонтальная лента категорий -->
+      <div id="categoryTabsContainer" class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-1"></div>
     </section>
 
-    <!-- Сетка карточек блюд -->
-    <section>
-      <div class="flex items-center justify-between mb-3">
-        <h2 id="menuSectionHeading" class="text-base sm:text-lg font-bold text-slate-900">Меню</h2>
-        <span id="itemsCounterLabel" class="text-xs text-slate-500"></span>
+    <!-- Сетка меню -->
+    <section class="space-y-3">
+      <div class="flex items-center justify-between">
+        <h2 id="menuSectionHeading" class="text-lg sm:text-xl font-extrabold text-slate-900">Меню</h2>
+        <span id="menuCountBadge" class="text-xs font-medium text-slate-500"></span>
       </div>
 
-      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+      <div id="menuGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5"></div>
 
-      <div id="emptyMenuState" class="hidden rounded-3xl bg-white border border-slate-200 p-8 text-center space-y-2">
-        <p class="text-base font-semibold text-slate-800">Ничего не найдено</p>
-        <p class="text-sm text-slate-500">Попробуйте изменить запрос или выбрать другую категорию.</p>
-        <button id="resetFiltersBtn" type="button" class="mt-2 inline-flex items-center px-4 py-2 rounded-xl bg-pine text-white text-xs font-semibold">
+      <!-- Пустое состояние при поиске -->
+      <div id="emptyMenuState" class="hidden rounded-3xl bg-white border border-stone-200 p-8 text-center space-y-2">
+        <p class="text-base font-bold text-slate-800">Ничего не нашлось</p>
+        <p class="text-xs sm:text-sm text-slate-500">Попробуйте изменить запрос или сбросить фильтр категории.</p>
+        <button id="resetSearchBtn" type="button" class="mt-2 px-4 py-2 rounded-xl bg-pine-800 text-white text-xs font-semibold">
           Показать всё меню
         </button>
       </div>
     </section>
 
-    <!-- Информационный блок с адресом и переходом в 2ГИС -->
-    <footer class="rounded-3xl bg-white border border-slate-200/80 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-      <div>
-        <div class="font-bold text-slate-900">The Стекляшка</div>
-        <p id="footerAddressEl" class="text-xs sm:text-sm text-slate-500 mt-0.5">
-          посёлок Соты, ул. Чемпионов, 13/1 • Завтраки с 10:00 до 13:00
-        </p>
+    <!-- Информационный футер заведения -->
+    <footer class="rounded-3xl bg-white border border-stone-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div class="space-y-1">
+        <div class="text-sm font-extrabold text-slate-900">The Стекляшка</div>
+        <div id="footerAddressEl" class="text-xs text-slate-500">
+          посёлок Соты, ул. Чемпионов, 13/1 • 10:00–22:00 (завтраки 10:00–13:00)
+        </div>
       </div>
       <a
-        id="gisLinkEl"
+        id="footerGisLink"
         href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
         target="_blank"
         rel="noopener noreferrer"
-        class="inline-flex items-center justify-center px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-semibold transition"
+        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200/80 text-slate-800 text-xs font-bold transition shrink-0"
       >
-        Открыть в 2ГИС →
+        <span>Открыть в 2ГИС</span>
+        <span>→</span>
       </a>
     </footer>
   </main>
 
-  <!-- Плавающая кнопка корзины внизу экрана -->
-  <div id="floatingCartBar" class="fixed bottom-4 inset-x-0 z-30 px-4 pointer-events-none">
-    <div class="max-w-5xl mx-auto">
+  <!-- Нижняя плавающая панель корзины -->
+  <div class="fixed bottom-0 inset-x-0 z-30 p-3 sm:p-4 bg-gradient-to-t from-[#faf8f5] via-[#faf8f5]/95 to-transparent pointer-events-none">
+    <div class="max-w-3xl mx-auto pointer-events-auto">
       <button
-        id="openCartBtn"
+        id="openCartBarBtn"
         type="button"
-        class="pointer-events-auto w-full rounded-2xl bg-pine hover:bg-pineDark text-white px-5 py-3.5 shadow-xl shadow-pine/25 flex items-center justify-between transition"
+        class="w-full py-3.5 px-5 rounded-2xl bg-pine-800 hover:bg-pine-900 text-white font-bold shadow-lg shadow-pine-900/20 flex items-center justify-between transition active:scale-[0.99]"
       >
-        <div class="flex items-center gap-3">
-          <span id="cartCountPill" class="px-2.5 py-0.5 rounded-lg bg-white/20 text-xs font-bold">0</span>
-          <span class="text-sm font-semibold">Корзина и оформление</span>
+        <div class="flex items-center gap-2.5">
+          <span id="cartBarCount" class="px-2.5 py-0.5 rounded-full bg-white/20 text-xs font-extrabold">0</span>
+          <span class="text-sm sm:text-base">Ваш заказ</span>
         </div>
-        <span id="cartTotalPill" class="text-sm sm:text-base font-bold">0 ₽</span>
+        <span id="cartBarTotal" class="text-base sm:text-lg font-extrabold">0 ₽</span>
       </button>
     </div>
   </div>
 
-  <!-- Модальное окно выбора модификаторов блюда -->
-  <div id="dishModal" class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-xs p-4 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
-    <div class="animate-modal relative w-full max-w-lg rounded-3xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
+  <!-- МОДАЛЬНОЕ ОКНО 1: Карточка товара с выбором добавок -->
+  <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <!-- Кнопка закрытия поверх всего содержимого -->
       <button
-        id="closeDishModalBtn"
+        id="closeItemModalBtn"
         type="button"
-        aria-label="Закрыть окно блюда"
-        class="absolute top-3 right-3 z-20 w-9 h-9 rounded-full bg-slate-100/95 text-slate-800 font-bold flex items-center justify-center shadow hover:bg-slate-200 transition"
+        aria-label="Закрыть карточку блюда"
+        class="absolute top-3.5 right-3.5 z-20 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-700 flex items-center justify-center transition shadow-xs"
       >
-        ✕
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+          <line x1="18" y1="6" x2="6" y2="18"></line>
+          <line x1="6" y1="6" x2="18" y2="18"></line>
+        </svg>
       </button>
 
-      <div id="dishModalImgWrapper" class="relative h-48 bg-slate-100 shrink-0">
-        <img id="dishModalImg" src="" alt="" class="w-full h-full object-cover" />
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-4">
+        <div id="itemModalImageWrap" class="hidden rounded-2xl overflow-hidden bg-stone-100 aspect-[16/9]">
+          <img id="itemModalImg" src="" alt="" class="w-full h-full object-cover" />
+        </div>
+
+        <div class="pr-10 space-y-1.5">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span id="itemModalCategory" class="text-[11px] font-bold uppercase tracking-wider text-pine-700"></span>
+            <span id="itemModalWeight" class="text-xs text-slate-400"></span>
+          </div>
+          <h3 id="itemModalTitle" class="text-xl font-extrabold text-slate-900 leading-snug"></h3>
+          <p id="itemModalDesc" class="text-sm text-slate-600 leading-relaxed"></p>
+        </div>
+
+        <!-- Блок добавок / модификаторов -->
+        <div id="itemModifiersSection" class="hidden space-y-2.5 pt-2 border-t border-stone-100">
+          <div class="text-xs font-bold uppercase tracking-wider text-slate-500">Добавки и варианты</div>
+          <div id="itemModifiersList" class="space-y-2"></div>
+        </div>
       </div>
 
-      <div class="p-5 pt-6 overflow-y-auto space-y-4">
-        <div class="pr-8">
-          <div class="flex items-start justify-between gap-3">
-            <h3 id="dishModalTitle" class="text-lg font-bold text-slate-900"></h3>
-            <span id="dishModalWeight" class="text-xs font-medium px-2.5 py-1 rounded-full bg-slate-100 text-slate-600 shrink-0"></span>
-          </div>
-          <p id="dishModalDesc" class="text-sm text-slate-600 mt-1.5 leading-relaxed"></p>
+      <!-- Футер модального окна товара: количество и кнопка добавления -->
+      <div class="p-4 sm:p-5 border-t border-stone-200 bg-stone-50 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 bg-white border border-stone-200 rounded-2xl px-3 py-2">
+          <button id="itemQtyMinusBtn" type="button" class="w-7 h-7 rounded-xl bg-stone-100 hover:bg-stone-200 font-bold text-slate-800">−</button>
+          <span id="itemModalQty" class="w-5 text-center text-sm font-extrabold">1</span>
+          <button id="itemQtyPlusBtn" type="button" class="w-7 h-7 rounded-xl bg-stone-100 hover:bg-stone-200 font-bold text-slate-800">+</button>
         </div>
 
-        <div id="dishModifiersSection" class="space-y-2 hidden">
-          <div class="text-xs font-semibold uppercase tracking-wider text-slate-500">Добавки и опции</div>
-          <div id="dishModifiersList" class="space-y-2"></div>
-        </div>
-
-        <div class="pt-2 border-t border-slate-100 flex items-center justify-between gap-4">
-          <div class="flex items-center gap-2 bg-slate-100 rounded-xl p-1">
-            <button id="modalQtyMinus" type="button" class="w-9 h-9 rounded-lg bg-white text-slate-800 font-bold shadow-2xs">−</button>
-            <span id="modalQtyValue" class="w-8 text-center text-sm font-bold">1</span>
-            <button id="modalQtyPlus" type="button" class="w-9 h-9 rounded-lg bg-white text-slate-800 font-bold shadow-2xs">+</button>
-          </div>
-
-          <button id="addDishToCartBtn" type="button" class="flex-1 rounded-xl bg-pine hover:bg-pineDark text-white py-3 px-4 text-sm font-semibold transition shadow-sm">
-            Добавить • 0 ₽
-          </button>
-        </div>
+        <button
+          id="confirmAddItemBtn"
+          type="button"
+          class="flex-1 py-3 px-4 rounded-2xl bg-pine-800 hover:bg-pine-900 text-white text-sm font-bold transition shadow-sm"
+        >
+          Добавить • 0 ₽
+        </button>
       </div>
     </div>
   </div>
 
-  <!-- Модальное окно корзины и оформления заказа -->
-  <div id="cartModal" class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-xs p-4 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
-    <div class="animate-modal w-full max-w-xl rounded-3xl bg-white shadow-2xl overflow-hidden max-h-[92vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between">
+  <!-- МОДАЛЬНОЕ ОКНО 2: Корзина и оформление заказа -->
+  <div id="cartModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden">
+      <div class="px-5 pt-5 pb-3 border-b border-stone-100 flex items-start justify-between gap-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Ваш заказ</h3>
-          <p id="cartOrderTypeSubtitle" class="text-xs text-slate-500">Способ получения: Доставка по Сотам</p>
+          <h3 class="text-xl font-extrabold text-slate-900">Ваш заказ</h3>
+          <p id="cartOrderTypeSubtitle" class="text-xs text-slate-500 mt-0.5">Способ получения: Доставка</p>
         </div>
-        <button id="closeCartModalBtn" type="button" class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-200 transition">✕</button>
+        <button
+          id="closeCartModalBtn"
+          type="button"
+          aria-label="Закрыть корзину"
+          class="z-20 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-700 flex items-center justify-center shrink-0 transition"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
 
       <div class="p-5 overflow-y-auto space-y-5">
+        <!-- Список позиций в корзине -->
         <div id="cartItemsContainer" class="space-y-3"></div>
 
-        <!-- Умная допродажа в корзине -->
-        <div id="upsellSection" class="rounded-2xl bg-amber-50/70 border border-amber-200/70 p-3.5 space-y-2.5 hidden">
-          <div class="text-xs font-semibold text-amber-950">Добавить к заказу для уюта?</div>
-          <div id="upsellItemsList" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+        <!-- Блок допродажи -->
+        <div id="upsellSection" class="hidden rounded-2xl bg-amber-50/80 border border-amber-200/80 p-3.5 space-y-2.5">
+          <div class="text-xs font-bold text-amber-950">Добавить к заказу для уюта</div>
+          <div id="upsellList" class="space-y-2"></div>
         </div>
 
-        <!-- Промокод -->
+        <!-- Бонусный напиток по карте гостя (если накоплено 6/6) -->
+        <div id="loyaltyRewardBox" class="hidden rounded-2xl bg-pine-50 border border-pine-700/25 p-3.5 flex items-center justify-between gap-3">
+          <div>
+            <div class="text-xs font-extrabold text-pine-900">Напиток за наш счёт ☕</div>
+            <div class="text-[11px] text-pine-700">Накоплено 6 штампов — спишем 1 напиток из суммы</div>
+          </div>
+          <input id="useLoyaltyRewardCheckbox" type="checkbox" class="w-5 h-5 accent-pine-800 rounded" />
+        </div>
+
+        <!-- Промокод (исправлено переполнение ширины на мобильном) -->
         <div class="space-y-1.5">
-          <label for="promoInput" class="text-xs font-semibold text-slate-700">Промокод</label>
-          <div class="flex items-center gap-2">
-            <input id="promoInput" type="text" placeholder="Например, SOTI10" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 sm:px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-pine" />
-            <button id="applyPromoBtn" type="button" class="shrink-0 rounded-xl bg-slate-900 text-white px-3.5 sm:px-4 py-2.5 text-xs font-semibold hover:bg-slate-800 transition">
+          <label for="promoCodeInput" class="block text-xs font-bold text-slate-700">Промокод</label>
+          <div class="flex items-center gap-2 w-full">
+            <input
+              id="promoCodeInput"
+              type="text"
+              placeholder="НАПРИМЕР, SOTI10"
+              class="flex-1 min-w-0 px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm uppercase focus:outline-none focus:border-pine-700"
+            />
+            <button
+              id="applyPromoBtn"
+              type="button"
+              class="shrink-0 px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold transition"
+            >
               Применить
             </button>
           </div>
-          <p id="promoStatusMsg" class="text-xs text-slate-500"></p>
+          <p id="promoStatusText" class="hidden text-xs font-medium"></p>
         </div>
 
-        <!-- Поля оформления заказа -->
-        <div class="space-y-3 pt-2 border-t border-slate-100">
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label for="customerNameInput" class="block text-xs font-semibold text-slate-700 mb-1">Ваше имя *</label>
-              <input id="customerNameInput" type="text" placeholder="Как к вам обращаться" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-pine" />
-            </div>
-            <div>
-              <label for="customerPhoneInput" class="block text-xs font-semibold text-slate-700 mb-1">Телефон *</label>
-              <input id="customerPhoneInput" type="tel" placeholder="+7 (900) 000-00-00" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-pine" />
-            </div>
+        <!-- Данные гостя -->
+        <form id="checkoutForm" class="space-y-3.5 pt-2 border-t border-stone-100">
+          <div>
+            <label for="customerNameInput" class="block text-xs font-bold text-slate-700 mb-1">Ваше имя *</label>
+            <input
+              id="customerNameInput"
+              type="text"
+              required
+              placeholder="Как к вам обращаться"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-pine-700"
+            />
           </div>
 
-          <div id="addressFieldWrapper">
-            <label id="addressFieldLabel" for="addressOrTableInput" class="block text-xs font-semibold text-slate-700 mb-1">Адрес в посёлке Соты *</label>
-            <input id="addressOrTableInput" type="text" placeholder="Улица, дом, подъезд или ориентир" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm focus:outline-none focus:border-pine" />
+          <div>
+            <label for="customerPhoneInput" class="block text-xs font-bold text-slate-700 mb-1">Телефон *</label>
+            <input
+              id="customerPhoneInput"
+              type="tel"
+              required
+              placeholder="+7 (___) ___-__-__"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-pine-700"
+            />
+          </div>
+
+          <div id="addressOrTableGroup">
+            <label id="addressOrTableLabel" for="addressOrTableInput" class="block text-xs font-bold text-slate-700 mb-1">
+              Адрес в посёлке Соты *
+            </label>
+            <input
+              id="addressOrTableInput"
+              type="text"
+              placeholder="Улица, номер дома / квартиры"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-pine-700"
+            />
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label for="pickupTimeSelect" class="block text-xs font-semibold text-slate-700 mb-1">Ко скольки приготовить</label>
-              <select id="pickupTimeSelect" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-pine">
+              <label for="pickupTimeSelect" class="block text-xs font-bold text-slate-700 mb-1">Время готовности</label>
+              <select
+                id="pickupTimeSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-pine-700"
+              >
                 <option value="Как можно скорее">Как можно скорее</option>
                 <option value="Через 20 минут">Через 20 минут</option>
                 <option value="Через 30 минут">Через 30 минут</option>
                 <option value="Через 45 минут">Через 45 минут</option>
-                <option value="К конкретному времени (укажу в комментарии)">К конкретному времени</option>
+                <option value="Через 1 час">Через 1 час</option>
               </select>
             </div>
 
             <div>
-              <label for="paymentMethodSelect" class="block text-xs font-semibold text-slate-700 mb-1">Способ оплаты</label>
-              <select id="paymentMethodSelect" class="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm bg-white focus:outline-none focus:border-pine">
-                <option value="Картой или СБП при получении">Картой или СБП при получении</option>
-                <option value="Наличными при получении">Наличными при получении</option>
-                <option value="На кассе / официанту в зале">На кассе / официанту в зале</option>
+              <label for="paymentMethodSelect" class="block text-xs font-bold text-slate-700 mb-1">Способ оплаты</label>
+              <select
+                id="paymentMethodSelect"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-pine-700"
+              >
+                <option value="Картой при получении">Картой при получении</option>
+                <option value="Перевод / СБП">Перевод / СБП</option>
+                <option value="Наличными">Наличными</option>
               </select>
             </div>
           </div>
-        </div>
 
-        <!-- Итоговый расчёт -->
-        <div class="rounded-2xl bg-slate-50 p-4 space-y-1.5 text-sm">
-          <div class="flex justify-between text-slate-600">
+          <div>
+            <label for="orderCommentInput" class="block text-xs font-bold text-slate-700 mb-1">Комментарий (необязательно)</label>
+            <input
+              id="orderCommentInput"
+              type="text"
+              placeholder="Пожелания к блюдам, домофон или номер авто"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-stone-50 border border-stone-200 text-sm focus:outline-none focus:border-pine-700"
+            />
+          </div>
+        </form>
+      </div>
+
+      <!-- Итого и отправка заказа -->
+      <div class="p-4 sm:p-5 border-t border-stone-200 bg-stone-50 space-y-3">
+        <div class="space-y-1 text-xs sm:text-sm">
+          <div class="flex justify-between text-slate-500">
             <span>Сумма блюд</span>
-            <span id="subtotalAmountEl">0 ₽</span>
+            <span id="cartSubtotalText">0 ₽</span>
           </div>
-          <div id="discountRowEl" class="hidden flex justify-between text-emerald-700 font-medium">
-            <span>Скидка по промокоду</span>
-            <span id="discountAmountEl">−0 ₽</span>
+          <div id="cartDiscountRow" class="hidden flex justify-between text-emerald-700 font-semibold">
+            <span>Скидка / бонус</span>
+            <span id="cartDiscountText">−0 ₽</span>
           </div>
-          <div class="flex justify-between text-base font-bold text-slate-900 pt-1.5 border-t border-slate-200/80">
+          <div class="flex justify-between text-base font-extrabold text-slate-900 pt-1">
             <span>Итого к оплате</span>
-            <span id="finalTotalAmountEl">0 ₽</span>
+            <span id="cartFinalTotalText">0 ₽</span>
           </div>
         </div>
 
         <button
           id="submitOrderBtn"
           type="button"
-          class="w-full rounded-xl bg-pine hover:bg-pineDark text-white py-3.5 px-4 text-sm font-bold transition shadow-md disabled:opacity-50"
+          class="w-full py-3.5 px-5 rounded-2xl bg-pine-800 hover:bg-pine-900 disabled:opacity-50 text-white text-sm sm:text-base font-bold transition shadow-md"
         >
-          Отправить заказ в «The Стекляшка»
+          Оформить заказ
         </button>
       </div>
     </div>
   </div>
 
-  <!-- Модальное окно «Мои заказы» с историей и живыми статусами -->
-  <div id="myOrdersModal" class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-xs p-4 flex items-end sm:items-center justify-center" role="dialog" aria-modal="true">
-    <div class="animate-modal w-full max-w-xl rounded-3xl bg-white shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-      <div class="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-3">
+  <!-- МОДАЛЬНОЕ ОКНО 3: Мои заказы (история и живые статусы из Google Таблицы) -->
+  <div id="myOrdersModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+      <div class="px-5 pt-5 pb-3 border-b border-stone-100 flex items-center justify-between gap-3">
         <div>
-          <h3 class="text-lg font-bold text-slate-900">Мои заказы</h3>
-          <p class="text-xs text-slate-500">Статус обновляется администратором кафе в реальном времени</p>
+          <h3 class="text-xl font-extrabold text-slate-900">Мои заказы</h3>
+          <p class="text-xs text-slate-500">Статус обновляется в реальном времени с кухни</p>
         </div>
         <div class="flex items-center gap-2">
           <button
             id="refreshOrdersStatusBtn"
             type="button"
-            class="px-3 py-1.5 rounded-xl text-xs font-semibold bg-emerald-50 text-pine hover:bg-emerald-100 transition"
+            class="px-3 py-1.5 rounded-xl bg-pine-50 hover:bg-pine-100 text-pine-800 text-xs font-bold transition"
           >
-            Обновить статус
+            Обновить
           </button>
           <button
             id="closeMyOrdersModalBtn"
             type="button"
             aria-label="Закрыть мои заказы"
-            class="w-9 h-9 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-200 transition"
+            class="z-20 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-700 flex items-center justify-center transition"
           >
-            ✕
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
           </button>
         </div>
       </div>
 
-      <div id="myOrdersListContainer" class="p-5 overflow-y-auto space-y-3 flex-1"></div>
+      <div id="myOrdersListContainer" class="p-5 overflow-y-auto space-y-3.5"></div>
     </div>
   </div>
 
-  <!-- Модальное окно карты лояльности гостя -->
-  <div id="loyaltyModal" class="fixed inset-0 z-40 hidden bg-slate-950/55 backdrop-blur-xs p-4 flex items-center justify-center" role="dialog" aria-modal="true">
-    <div class="animate-modal w-full max-w-md rounded-3xl bg-white shadow-2xl p-6 space-y-4">
-      <div class="flex items-center justify-between">
-        <h3 class="text-lg font-bold text-pine">Карта постоянного гостя</h3>
-        <button id="closeLoyaltyModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-100 text-slate-700 font-bold flex items-center justify-center hover:bg-slate-200 transition">✕</button>
+  <!-- МОДАЛЬНОЕ ОКНО 4: Карта гостя (программа лояльности) -->
+  <div id="loyaltyModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 space-y-5">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[11px] font-bold mb-1">
+            Карта гостя «для своих»
+          </span>
+          <h3 class="text-xl font-extrabold text-slate-900">6-й напиток за наш счёт ☕</h3>
+        </div>
+        <button
+          id="closeLoyaltyModalBtn"
+          type="button"
+          aria-label="Закрыть карту гостя"
+          class="z-20 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-700 flex items-center justify-center transition"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <p class="text-sm text-slate-600 leading-relaxed">
-        Заказывайте любимый кофе или авторский чай через приложение «The Стекляшка»: каждый <strong>6-й напиток</strong> — за наш счёт ☕
+
+      <p class="text-xs sm:text-sm text-slate-600 leading-relaxed">
+        Заказывайте любой кофе или авторский чай через приложение — за каждую чашку мы ставим штамп. Когда соберёте 5 штампов, 6-й напиток в заказе будет за наш счёт.
       </p>
 
-      <div id="stampsVisualGrid" class="grid grid-cols-6 gap-2 py-2"></div>
+      <div id="loyaltyStampsGrid" class="grid grid-cols-3 gap-2.5"></div>
 
-      <div class="rounded-2xl bg-amber-50 border border-amber-200/80 p-3.5 text-xs text-amber-950 leading-relaxed">
-        Отметки начисляются автоматически при оформлении заказа с напитками в этом браузере или у администратора на кассе.
+      <div class="rounded-2xl bg-stone-50 border border-stone-200 p-3.5 text-xs text-slate-600 flex items-center justify-between">
+        <span>Накоплено штампов:</span>
+        <span id="loyaltyModalCounter" class="font-extrabold text-pine-900 text-sm">0 из 6</span>
       </div>
     </div>
   </div>
 
-  <!-- Модальное окно уведомления об отправке заказа / сообщении -->
-  <div id="statusModal" class="fixed inset-0 z-50 hidden bg-slate-950/60 backdrop-blur-xs p-4 flex items-center justify-center" role="dialog" aria-modal="true">
-    <div class="animate-modal w-full max-w-md rounded-3xl bg-white shadow-2xl p-6 text-center space-y-3">
-      <div id="statusModalBadge" class="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800">
-        Заказ принят
+  <!-- МОДАЛЬНОЕ ОКНО 5: Инструкция установки на экран (для iOS и десктопа) -->
+  <div id="installHelpModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-panel relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4">
+      <div class="flex items-start justify-between gap-3">
+        <h3 class="text-lg font-extrabold text-slate-900">Добавить «The Стекляшка» на экран</h3>
+        <button
+          id="closeInstallHelpBtn"
+          type="button"
+          aria-label="Закрыть инструкцию"
+          class="z-20 w-9 h-9 rounded-full bg-stone-100 hover:bg-stone-200 text-slate-700 flex items-center justify-center transition"
+        >
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
       </div>
-      <h3 id="statusModalTitle" class="text-lg font-bold text-slate-900">Спасибо за заказ!</h3>
-      <p id="statusModalText" class="text-sm text-slate-600 leading-relaxed"></p>
-      <button id="closeStatusModalBtn" type="button" class="w-full rounded-xl bg-pine text-white py-3 text-sm font-semibold mt-2 hover:bg-pineDark transition">
-        Отлично
-      </button>
+      <div id="installHelpBody" class="text-sm text-slate-600 space-y-2 leading-relaxed"></div>
     </div>
   </div>
 
   <script>
+    /**
+     * Конфигурация приложения кафе «The Стекляшка».
+     */
     const APP_CONFIG = {
-      // URL развёрнутого веб-приложения Google Apps Script кафе «The Стекляшка»
       GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbziarbGT9MDqUwP6ON9dxieAisAygkaRZ6AI_3iCbnvw4-AHhzJwcVbE96-_dde4-ZAVA/exec',
-      CACHE_TTL_MS: 5 * 60 * 1000,
       DEFAULT_CAFE_NAME: 'The Стекляшка',
       DEFAULT_ADDRESS: 'посёлок Соты, ул. Чемпионов, 13/1',
-      DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541'
+      DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541',
+      CACHE_TTL_MS: 3 * 60 * 1000,
     };
 
+    const STORAGE_KEYS = {
+      CART: 'steklyashka_cart_v1',
+      CUSTOMER: 'steklyashka_customer_v1',
+      STAMPS: 'steklyashka_stamps_v1',
+      ORDERS: 'steklyashka_orders_v1',
+      CACHE: 'steklyashka_cache_v2',
+    };
+
+    /**
+     * Резервный каталог меню на случай офлайна или первичной загрузки.
+     */
     const FALLBACK_DATA = {
       settings: {
         cafe_name: 'The Стекляшка',
         address: 'посёлок Соты, ул. Чемпионов, 13/1',
+        work_start: '10:00',
+        work_end: '22:00',
         breakfast_start: '10:00',
         breakfast_end: '13:00',
         kitchen_status: 'Принимаем заказы',
@@ -528,163 +687,135 @@
         gis_url: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541'
       },
       menu: [
-        {
-          id: 'pz-01',
-          category: 'Пицца и не только',
-          title: 'Маргарита',
-          description: 'Моцарелла, красный соус, оливковое масло.',
-          weight_g: '',
-          price: 620,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: true,
-          modifiers_json: '[]'
-        },
-        {
-          id: 'pz-02',
-          category: 'Пицца и не только',
-          title: 'Пепперони',
-          description: 'Пепперони, моцарелла, красный соус, оливковое масло.',
-          weight_g: '',
-          price: 690,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: true,
-          modifiers_json: '[]'
-        },
-        {
-          id: 'pz-03',
-          category: 'Пицца и не только',
-          title: 'Четыре сыра',
-          description: 'Моцарелла, горгонзола, пармезан, копчёный сулугуни, соус фета, оливковое масло.',
-          weight_g: '',
-          price: 770,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: false,
-          modifiers_json: '[]'
-        },
-        {
-          id: 'pz-06',
-          category: 'Пицца и не только',
-          title: 'Пицца от шефа',
-          description: 'Авокадо, страчателла, моцарелла, мисо соус, тыквенные и подсолнуха семечки, терияки, фета, трюфельное масло.',
-          weight_g: '',
-          price: 1340,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: true,
-          modifiers_json: '[]'
-        },
-        {
-          id: 'pz-13',
-          category: 'Пицца и не только',
-          title: 'Хачапури по-аджарски',
-          description: 'Сулугуни, адыгейский сыр, яйцо, сливочное масло.',
-          weight_g: '',
-          price: 650,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: true,
-          modifiers_json: '[]'
-        },
-        {
-          id: 'ds-01',
-          category: 'Десерты',
-          title: 'Вафля нутелла-банан',
-          description: 'Хрустящая вафля с шоколадно-ореховой пастой и бананом.',
-          weight_g: '',
-          price: 450,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: true,
-          modifiers_json: '[]'
-        },
-        {
-          id: 'ds-07',
-          category: 'Десерты',
-          title: 'Сырники',
-          description: 'Нежные сырники.',
-          weight_g: '',
-          price: 350,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: true,
-          modifiers_json: '[]'
-        },
-        {
-          id: 'tea-01',
-          category: 'Авторский чай',
-          title: 'Облепиха апельсин тимьян',
-          description: 'Согревающий авторский чай с облепихой, апельсином и тимьяном.',
-          weight_g: '',
-          price: 400,
-          old_price: '',
-          image_url: '',
-          is_available: true,
-          is_hit: true,
-          modifiers_json: '[]'
-        }
+        { id: 'pz-01', category: 'Пицца и не только', title: 'Маргарита', description: 'Моцарелла, красный соус, оливковое масло.', weight_g: '', price: 620, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-02', category: 'Пицца и не только', title: 'Пепперони', description: 'Пепперони, моцарелла, красный соус, оливковое масло.', weight_g: '', price: 690, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-03', category: 'Пицца и не только', title: 'Четыре сыра', description: 'Моцарелла, горгонзола, пармезан, копчёный сулугуни, соус фета, оливковое масло.', weight_g: '', price: 770, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-04', category: 'Пицца и не только', title: 'Груша-горгонзола', description: 'Моцарелла, горгонзола, груша, трюфельное масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-05', category: 'Пицца и не только', title: 'Пицца мясная с маринованными огурцами', description: 'Красный соус, соус барбекю, моцарелла, ветчина, куриная грудка, пепперони, гуанчале, маринованный огурец, лук.', weight_g: '', price: 950, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-06', category: 'Пицца и не только', title: 'Пицца от шефа', description: 'Авокадо, страчателла, моцарелла, мисо соус, тыквенные и подсолнуха семечки, терияки, фета, трюфельное масло.', weight_g: '', price: 1340, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-07', category: 'Пицца и не только', title: 'Пармиджано с баклажаном', description: 'Красный соус, моцарелла, баклажаны, томаты, соус песто, пармезан.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-08', category: 'Пицца и не только', title: 'Курица с грибами', description: 'Куриная грудка, грибы, моцарелла, шпинат, пармезан, оливковое масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-09', category: 'Пицца и не только', title: 'Ветчина с грибами', description: 'Ветчина, шампиньоны, моцарелла, красный соус, пармезан, оливковое масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-10', category: 'Пицца и не только', title: 'Сендвич-пицца Цезарь', description: 'Соус цезарь, куриная грудка, томаты, айсберг, пармезан.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-11', category: 'Пицца и не только', title: 'Пицца с креветками и брокколи', description: 'Моцарелла, соус фета, креветки, брокколи, томаты, соус песто, каперсы.', weight_g: '', price: 1060, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-12', category: 'Пицца и не только', title: 'Пицца дьябло с халапеньо', description: 'Красный соус, моцарелла, чоризо, халапеньо, шрирача, оливковое масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-13', category: 'Пицца и не только', title: 'Хачапури по-аджарски', description: 'Сулугуни, адыгейский сыр, яйцо, сливочное масло.', weight_g: '', price: 650, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-14', category: 'Пицца и не только', title: 'Пицца с ростбифом', description: 'Моцарелла, соус тоннато, ростбиф, черри, руккола.', weight_g: '', price: 960, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-01', category: 'Закуски', title: 'Креветки темпура', description: 'Хрустящие креветки в лёгком кляре темпура.', weight_g: '', price: 520, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'st-02', category: 'Закуски', title: 'Парфе из печени цыплёнка на бородинском', description: 'Нежное парфе на бородинском хлебе.', weight_g: '', price: 220, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-03', category: 'Закуски', title: 'Фета с вялеными томатами', description: 'Сыр фета с пряными вялеными томатами.', weight_g: '', price: 120, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-04', category: 'Закуски', title: 'Брускетта с лососем', description: 'Хрустящий хлеб со слабосолёным лососем.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-05', category: 'Закуски', title: 'Брускетта с ростбифом', description: 'Хрустящий хлеб с нежным ростбифом.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-01', category: 'Салаты', title: 'С хрустящим баклажаном и томатами', description: 'Хрустящие баклажаны со спелыми томатами.', weight_g: '', price: 490, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'sl-02', category: 'Салаты', title: 'Большой зелёный салат с авокадо', description: 'Свежая зелень и спелый авокадо.', weight_g: '', price: 690, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-03', category: 'Салаты', title: 'С лососем в манго соусе', description: 'Лосось с ярким соусом манго.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-04', category: 'Салаты', title: 'С клубникой, томатами и сыром рикотта', description: 'Клубника, томаты и нежная рикотта.', weight_g: '', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-05', category: 'Салаты', title: 'Цезарь', description: 'Классический Цезарь — выберите вариант в добавках.', weight_g: '', price: 490, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"С креветкой","price":190},{"name":"С лососем","price":220}]' },
+        { id: 'sl-06', category: 'Салаты', title: 'С ростбифом в соусе тоннато', description: 'Ростбиф под соусом тоннато.', weight_g: '', price: 690, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-07', category: 'Салаты', title: 'Поке', description: 'Свежий поке — выберите вариант в добавках.', weight_g: '', price: 580, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"С креветкой","price":110},{"name":"С лососем","price":160}]' },
+        { id: 'sp-01', category: 'Супы', title: 'Том ям с морепродуктами', description: 'Ароматный суп том ям с морепродуктами.', weight_g: '', price: 750, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'sp-02', category: 'Супы', title: 'Тыквенный с креветками и страчателлой', description: 'Бархатный тыквенный суп с креветками и страчателлой.', weight_g: '', price: 670, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sp-03', category: 'Супы', title: 'Окрошка', description: 'Освежающая окрошка.', weight_g: '', price: 370, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sp-04', category: 'Супы', title: 'Бульон куриный с домашней лапшой', description: 'Наваристый куриный бульон с домашней лапшой.', weight_g: '', price: 280, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-01', category: 'Горячее', title: 'Лосось терияки', description: 'Лосось в глазури терияки.', weight_g: '', price: 1090, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-02', category: 'Горячее', title: 'Бефстроганов с картофельным пюре', description: 'Нежный бефстроганов с картофельным пюре.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'ht-03', category: 'Горячее', title: 'Паста с курицей и грибами', description: 'Паста с курицей и грибами.', weight_g: '', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-04', category: 'Горячее', title: 'Паста карбонара', description: 'Классическая паста карбонара.', weight_g: '', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-05', category: 'Горячее', title: 'Паста с креветками и лососем в соусе песто', description: 'Паста с креветками и лососем в ароматном соусе песто.', weight_g: '', price: 890, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-06', category: 'Горячее', title: 'Пельмени', description: 'Говядина / баранина / конина.', weight_g: '', price: 490, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-01', category: 'Снеки', title: 'Картофель фри', description: 'Хрустящий картофель фри.', weight_g: '', price: 230, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-02', category: 'Снеки', title: 'Картофель по-деревенски', description: 'Ароматный картофель по-деревенски.', weight_g: '', price: 230, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-03', category: 'Снеки', title: 'Наггетсы', description: 'Хрустящие куриные наггетсы.', weight_g: '', price: 370, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-04', category: 'Снеки', title: 'Корндог', description: 'Сосиска в хрустящей кукурузной панировке.', weight_g: '', price: 280, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-05', category: 'Снеки', title: 'Батат фри с пармезаном', description: 'Сладковатый батат фри с тёртым пармезаном.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'sn-06', category: 'Снеки', title: 'Куриные крылышки с картофелем фри', description: 'Куриные крылышки с порцией картофеля фри.', weight_g: '', price: 580, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-07', category: 'Снеки', title: 'Вафли с курицей и сыром', description: 'Сытная вафля с курицей и сыром.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-08', category: 'Снеки', title: 'Вафли с лососем и авокадо', description: 'Сытная вафля с лососем и авокадо.', weight_g: '', price: 650, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-09', category: 'Снеки', title: 'Вафли с ветчиной', description: 'Сытная вафля с ветчиной.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-01', category: 'Десерты', title: 'Вафля нутелла-банан', description: 'Хрустящая вафля с шоколадно-ореховой пастой и бананом.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'ds-02', category: 'Десерты', title: 'Вафля груша-карамель', description: 'Ароматная вафля с грушей и карамелью.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-03', category: 'Десерты', title: 'Вафля с персиком', description: 'Нежная вафля с персиком.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-04', category: 'Десерты', title: 'Вафля с яблоком, корицей и грецким орехом', description: 'Тёплая вафля с яблоком, корицей и грецким орехом.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-05', category: 'Десерты', title: 'Медовик', description: 'Домашний медовик.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-06', category: 'Десерты', title: 'Ягодный пирог с мороженым', description: 'Ягодный пирог с шариком мороженого.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-07', category: 'Десерты', title: 'Сырники', description: 'Нежные сырники.', weight_g: '', price: 350, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'ds-08', category: 'Десерты', title: 'Шарик мороженого', description: 'Порция мороженого.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-01', category: 'Кофе', title: 'Эспрессо', description: 'Классический эспрессо.', weight_g: '', price: 180, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-02', category: 'Кофе', title: 'Американо', description: 'Классический американо.', weight_g: '', price: 180, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-03', category: 'Кофе', title: 'Капучино', description: 'Кофе с нежной молочной пенкой.', weight_g: '', price: 220, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"Большой объём (270)","price":50}]' },
+        { id: 'cf-04', category: 'Кофе', title: 'Латте', description: 'Мягкий кофейно-молочный напиток.', weight_g: '', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-05', category: 'Кофе', title: 'Флэт уайт', description: 'Двойной ристретто с бархатистым молоком.', weight_g: '', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-06', category: 'Кофе', title: 'Раф', description: 'Нежный кофейный напиток со сливками.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-07', category: 'Кофе', title: 'Какао', description: 'Тёплый шоколадный напиток.', weight_g: '', price: 220, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-08', category: 'Кофе', title: 'Фраппе', description: 'Холодный взбитый кофейный напиток.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-09', category: 'Кофе', title: 'Бамбл апельсиновый', description: 'Эспрессо с апельсиновым соком.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-10', category: 'Кофе', title: 'Айс-латте', description: 'Освежающий латте со льдом.', weight_g: '', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-11', category: 'Кофе', title: 'Матча-латте', description: 'Японский зелёный чай матча с молоком.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-01', category: 'Авторский чай', title: 'Облепиха апельсин тимьян', description: 'Согревающий авторский чай с облепихой, апельсином и тимьяном.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'tea-02', category: 'Авторский чай', title: 'Имбирь лемонграсс мята', description: 'Пряный и освежающий чай с имбирём, лемонграссом и мятой.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-03', category: 'Авторский чай', title: 'Ягодный с мятой', description: 'Ягодный чай с прохладной мятой.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-04', category: 'Авторский чай', title: 'Гранат имбирь малина', description: 'Яркий чай с гранатом, имбирём и малиной.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-05', category: 'Авторский чай', title: 'Груша ваниль улун', description: 'Улун с грушей и ванилью.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-06', category: 'Авторский чай', title: 'Травяной чай с чабрецом', description: 'Ароматный травяной чай с чабрецом.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-07', category: 'Авторский чай', title: 'Чай в ассортименте', description: 'Классический чай на выбор.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-01', category: 'Лимонады и напитки', title: 'Груша жасмин лесная ягода', description: 'Освежающий напиток с грушей, жасмином и лесной ягодой.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-02', category: 'Лимонады и напитки', title: 'Мохито', description: 'Классический / клубничный / арбуз.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-03', category: 'Лимонады и напитки', title: 'Апельсиновый апероль', description: 'Цитрусовый освежающий напиток.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-04', category: 'Лимонады и напитки', title: 'Ягодный айс ти', description: 'Холодный ягодный чай.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-05', category: 'Лимонады и напитки', title: 'Яблоко-киви', description: 'Освежающий напиток с яблоком и киви.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-06', category: 'Лимонады и напитки', title: 'Гранат и бразильский', description: 'Напиток с гранатом и бразильским акцентом.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-07', category: 'Лимонады и напитки', title: 'Облепиха апельсин', description: 'Облепиха и апельсин.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-08', category: 'Лимонады и напитки', title: 'Ягодно-гранатовый', description: 'Ягодно-гранатовый напиток.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-09', category: 'Лимонады и напитки', title: 'Морс', description: 'Ягодный морс.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-10', category: 'Лимонады и напитки', title: 'Сок', description: 'Фруктовый сок.', weight_g: '', price: 100, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-11', category: 'Лимонады и напитки', title: 'Кола', description: 'Охлаждённая кола.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-12', category: 'Лимонады и напитки', title: 'Холодный чай', description: 'Освежающий холодный чай.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-13', category: 'Лимонады и напитки', title: 'Вода', description: 'Питьевая вода.', weight_g: '', price: 100, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-14', category: 'Лимонады и напитки', title: 'Молочный коктейль', description: 'Ваниль / шоколад / клубника.', weight_g: '', price: 250, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-15', category: 'Лимонады и напитки', title: 'Пиво безалкогольное', description: 'Освежающее безалкогольное пиво.', weight_g: '', price: 350, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-16', category: 'Лимонады и напитки', title: 'Пиво тёмное', description: 'Тёмное пиво.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' }
       ],
       promos: [
-        {
-          code: 'SOTI10',
-          description: 'Скидка 10% на первый заказ через приложение в посёлке Соты',
-          discount_type: 'percent',
-          value: 10,
-          is_active: true
-        }
+        { code: 'COFFEE6', description: 'Каждый 6-й кофе или авторский чай в подарок по карте гостя', discount_type: 'stamp', value: 6, is_active: true },
+        { code: 'SOTI10', description: 'Скидка 10% на первый заказ через приложение в посёлке Соты', discount_type: 'percent', value: 10, is_active: true }
       ]
     };
 
-    const STORAGE_KEYS = {
-      CACHE: 'steklyashka_cache_v1',
-      CART: 'steklyashka_cart_v1',
-      STAMPS: 'steklyashka_stamps_v1',
-      CUSTOMER: 'steklyashka_customer_v1',
-      ORDERS: 'steklyashka_orders_v1'
-    };
-
-    const ORDER_STATUS_FLOW = [
-      { key: 'Новый', label: 'Принят', step: 1, badgeClass: 'bg-sky-100 text-sky-800' },
-      { key: 'На кухне', label: 'На кухне', step: 2, badgeClass: 'bg-amber-100 text-amber-900' },
-      { key: 'Готов к выдаче', label: 'Готов к выдаче', step: 3, badgeClass: 'bg-teal-100 text-teal-900' },
-      { key: 'Уже едет к вам', label: 'Уже едет к вам', step: 4, badgeClass: 'bg-indigo-100 text-indigo-900' },
-      { key: 'Выполнен', label: 'Выполнен', step: 5, badgeClass: 'bg-emerald-100 text-emerald-800' },
-      { key: 'Отменён', label: 'Отменён', step: 0, badgeClass: 'bg-rose-100 text-rose-800' }
+    const ORDER_STATUS_STEPS = [
+      'Новый',
+      'На кухне',
+      'Готов к выдаче',
+      'Уже едет к вам',
+      'Выполнен'
     ];
 
+    /**
+     * Глобальное состояние приложения.
+     */
     const state = {
       settings: { ...FALLBACK_DATA.settings },
       menu: [...FALLBACK_DATA.menu],
       promos: [...FALLBACK_DATA.promos],
+      selectedOrderType: 'Доставка',
       selectedCategory: 'Все',
       searchQuery: '',
-      orderType: 'Доставка',
       cart: loadJson(STORAGE_KEYS.CART, []),
-      orders: loadJson(STORAGE_KEYS.ORDERS, []),
-      stamps: Number(loadJson(STORAGE_KEYS.STAMPS, 0)) || 0,
       appliedPromo: null,
-      activeDish: null,
-      modalQty: 1,
-      modalSelectedModifiers: [],
+      stamps: Number(localStorage.getItem(STORAGE_KEYS.STAMPS) || 0),
+      orders: loadJson(STORAGE_KEYS.ORDERS, []),
+      activeItemModal: null,
+      activeItemQty: 1,
+      activeItemSelectedMods: new Set(),
       deferredInstallPrompt: null,
-      ordersPollTimer: null
+      ordersPollTimer: null,
     };
 
-    function loadJson(key, fallbackValue) {
+    function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallbackValue;
+        return raw ? JSON.parse(raw) : fallback;
       } catch (e) {
-        return fallbackValue;
+        return fallback;
       }
     }
 
@@ -692,555 +823,652 @@
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch (e) {
-        // Игнорируем ошибку хранилища в изолированном окне
+        // Игнорируем переполнение хранилища
       }
     }
 
-    function escapeHtml(str) {
-      return String(str ?? '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#039;');
-    }
-
-    function formatRub(amount) {
-      return `${Math.round(Number(amount) || 0).toLocaleString('ru-RU')} ₽`;
+    /**
+     * Форматирует время из Google Таблицы (защита от ISO-даты вида 1899-12-30T10:00:00.000Z).
+     */
+    function formatTimeSetting(rawValue, fallbackTime) {
+      if (!rawValue) return fallbackTime;
+      const str = String(rawValue).trim();
+      if (/^\d{1,2}:\d{2}$/.test(str)) {
+        return str.padStart(5, '0');
+      }
+      const isoMatch = str.match(/T(\d{2}:\d{2})/);
+      if (isoMatch) {
+        return isoMatch[1];
+      }
+      const anyTimeMatch = str.match(/(\d{1,2}:\d{2})/);
+      if (anyTimeMatch) {
+        return anyTimeMatch[1].padStart(5, '0');
+      }
+      return fallbackTime;
     }
 
     function parseBoolean(val) {
       if (typeof val === 'boolean') return val;
-      const clean = String(val || '').trim().toLowerCase();
-      return clean === 'true' || clean === '1' || clean === 'да' || clean === 'yes';
+      const s = String(val || '').trim().toLowerCase();
+      return s === 'true' || s === '1' || s === 'да' || s === 'истина';
+    }
+
+    function showToast(message, tone = 'dark') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colors = tone === 'error'
+        ? 'bg-rose-700 text-white'
+        : tone === 'success'
+          ? 'bg-pine-800 text-white'
+          : 'bg-slate-900 text-white';
+      toast.className = `${colors} px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold shadow-lg pointer-events-auto transition-all duration-200`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(-6px)';
+        setTimeout(() => toast.remove(), 220);
+      }, 2600);
+    }
+
+    /**
+     * Загрузка настроек, меню и промокодов из Google Apps Script с кэшированием.
+     */
+    async function loadAppData(forceFresh = false) {
+      if (!forceFresh) {
+        const cached = loadJson(STORAGE_KEYS.CACHE, null);
+        if (cached && cached.timestamp && (Date.now() - cached.timestamp < APP_CONFIG.CACHE_TTL_MS)) {
+          applyFetchedPayload(cached.payload);
+          return;
+        }
+      } else {
+        localStorage.removeItem(STORAGE_KEYS.CACHE);
+      }
+
+      if (!APP_CONFIG.GAS_WEB_APP_URL) {
+        applyFetchedPayload(FALLBACK_DATA);
+        return;
+      }
+
+      try {
+        const url = `${APP_CONFIG.GAS_WEB_APP_URL}?t=${Date.now()}`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('Ошибка сети при загрузке меню.');
+        const data = await response.json();
+        if (!data || !data.ok) throw new Error(data?.error || 'Некорректный ответ сервера.');
+
+        saveJson(STORAGE_KEYS.CACHE, {
+          timestamp: Date.now(),
+          payload: data,
+        });
+        applyFetchedPayload(data);
+        if (forceFresh) {
+          showToast('Меню обновлено из таблицы', 'success');
+        }
+      } catch (err) {
+        applyFetchedPayload(FALLBACK_DATA);
+        if (forceFresh) {
+          showToast('Не удалось связаться с таблицей, показано сохранённое меню', 'error');
+        }
+      }
+    }
+
+    function applyFetchedPayload(payload) {
+      if (payload.settings && typeof payload.settings === 'object') {
+        state.settings = { ...FALLBACK_DATA.settings, ...payload.settings };
+      }
+
+      if (Array.isArray(payload.menu) && payload.menu.length > 0) {
+        state.menu = payload.menu
+          .map((item, idx) => ({
+            id: String(item.id || `item-${idx}`).trim(),
+            category: String(item.category || 'Другое').trim(),
+            title: String(item.title || '').trim(),
+            description: String(item.description || '').trim(),
+            weight_g: String(item.weight_g || '').trim(),
+            price: Number(item.price || 0),
+            old_price: item.old_price ? Number(item.old_price) : 0,
+            image_url: String(item.image_url || '').trim(),
+            is_available: item.is_available === undefined ? true : parseBoolean(item.is_available),
+            is_hit: parseBoolean(item.is_hit),
+            modifiers_json: item.modifiers_json || '[]',
+          }))
+          .filter(item => item.title && item.is_available);
+      }
+
+      if (Array.isArray(payload.promos) && payload.promos.length > 0) {
+        state.promos = payload.promos.map(p => ({
+          code: String(p.code || '').trim().toUpperCase(),
+          description: String(p.description || '').trim(),
+          discount_type: String(p.discount_type || 'percent').trim().toLowerCase(),
+          value: Number(p.value || 0),
+          is_active: p.is_active === undefined ? true : parseBoolean(p.is_active),
+        }));
+      }
+
+      const cafeName = state.settings.cafe_name || APP_CONFIG.DEFAULT_CAFE_NAME;
+      const address = state.settings.address || APP_CONFIG.DEFAULT_ADDRESS;
+      const workStart = formatTimeSetting(state.settings.work_start, '10:00');
+      const workEnd = formatTimeSetting(state.settings.work_end, '22:00');
+      const breakfastStart = formatTimeSetting(state.settings.breakfast_start, '10:00');
+      const breakfastEnd = formatTimeSetting(state.settings.breakfast_end, '13:00');
+
+      document.getElementById('cafeNameEl').textContent = cafeName;
+      document.getElementById('cafeAddressEl').textContent = address;
+      updateKitchenStatusIndicator();
+      document.getElementById('footerAddressEl').textContent = `${address} • ${workStart}–${workEnd} (завтраки ${breakfastStart}–${breakfastEnd})`;
+
+      const resolvedGisUrl = state.settings.gis_url || APP_CONFIG.DEFAULT_GIS_URL;
+      document.getElementById('headerAddressLink').href = resolvedGisUrl;
+      document.getElementById('footerGisLink').href = resolvedGisUrl;
+
+      updateTimeHeroBanner(breakfastStart, breakfastEnd);
+      updatePromoBanner();
+      renderCategories();
+      renderMenu();
+      updateCartUi();
+      updateLoyaltyUi();
+    }
+
+    /**
+     * Текущее время кафе в минутах от начала суток по часовому поясу Магнитогорска (Asia/Yekaterinburg, UTC+5).
+     */
+    function getCafeCurrentMinutes() {
+      try {
+        const parts = new Intl.DateTimeFormat('en-GB', {
+          timeZone: 'Asia/Yekaterinburg',
+          hour: '2-digit',
+          minute: '2-digit',
+          hour12: false
+        }).formatToParts(new Date());
+        const h = Number(parts.find(p => p.type === 'hour')?.value);
+        const m = Number(parts.find(p => p.type === 'minute')?.value);
+        if (!Number.isNaN(h) && !Number.isNaN(m)) {
+          return (h % 24) * 60 + m;
+        }
+      } catch (e) {
+        // Резервный расчёт по локальному времени устройства
+      }
+      const now = new Date();
+      return now.getHours() * 60 + now.getMinutes();
+    }
+
+    /**
+     * Проверяет, открыто ли кафе прямо сейчас с учётом work_start / work_end и ручного статуса из Settings.
+     */
+    function isCafeOpenNow() {
+      const manualStatus = String(state.settings.kitchen_status || '').trim().toLowerCase();
+      if (manualStatus.includes('закрыт') || manualStatus.includes('стоп')) {
+        return false;
+      }
+
+      const workStart = formatTimeSetting(state.settings.work_start, '10:00');
+      const workEnd = formatTimeSetting(state.settings.work_end, '22:00');
+      const [sH, sM] = workStart.split(':').map(Number);
+      const [eH, eM] = workEnd.split(':').map(Number);
+      const startMin = (Number.isNaN(sH) ? 10 : sH) * 60 + (Number.isNaN(sM) ? 0 : sM);
+      const endMin = (Number.isNaN(eH) ? 22 : eH) * 60 + (Number.isNaN(eM) ? 0 : eM);
+      const currentMin = getCafeCurrentMinutes();
+
+      if (startMin === endMin) return true;
+      if (endMin > startMin) {
+        return currentMin >= startMin && currentMin < endMin;
+      }
+      return currentMin >= startMin || currentMin < endMin;
+    }
+
+    /**
+     * Обновляет индикатор «Принимаем заказы» / «Закрыто» в шапке.
+     */
+    function updateKitchenStatusIndicator() {
+      const wrapperEl = document.getElementById('kitchenStatusWrapper');
+      const dotEl = document.getElementById('kitchenStatusDot');
+      const badgeEl = document.getElementById('kitchenStatusBadge');
+      if (!wrapperEl || !dotEl || !badgeEl) return;
+
+      const workStart = formatTimeSetting(state.settings.work_start, '10:00');
+      const workEnd = formatTimeSetting(state.settings.work_end, '22:00');
+      const isOpen = isCafeOpenNow();
+
+      wrapperEl.title = `Режим работы: ${workStart}–${workEnd}`;
+
+      if (isOpen) {
+        wrapperEl.className = 'inline-flex items-center gap-1.5 font-medium text-emerald-800 shrink-0';
+        dotEl.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+        const rawStatus = String(state.settings.kitchen_status || '').trim();
+        badgeEl.textContent = (!rawStatus || rawStatus.toLowerCase() === 'авто') ? 'Принимаем заказы' : rawStatus;
+      } else {
+        wrapperEl.className = 'inline-flex items-center gap-1.5 font-semibold text-rose-700 shrink-0';
+        dotEl.className = 'w-2 h-2 rounded-full bg-rose-500';
+        badgeEl.textContent = 'Закрыто';
+      }
+    }
+
+    function updateTimeHeroBanner(breakfastStart, breakfastEnd) {
+      const currentMin = getCafeCurrentMinutes();
+      const [bStartH, bStartM] = breakfastStart.split(':').map(Number);
+      const [bEndH, bEndM] = breakfastEnd.split(':').map(Number);
+      const isBreakfastTime = currentMin >= (bStartH * 60 + bStartM) && currentMin < (bEndH * 60 + bEndM);
+
+      const kickerEl = document.getElementById('heroKicker');
+      const titleEl = document.getElementById('heroTitle');
+      const subtitleEl = document.getElementById('heroSubtitle');
+      const actionBtn = document.getElementById('heroActionBtn');
+
+      if (isBreakfastTime) {
+        kickerEl.textContent = `Утреннее меню до ${breakfastEnd}`;
+        titleEl.textContent = 'Сырники, горячие вафли и свежесваренный кофе';
+        subtitleEl.textContent = 'Закажите к выходу из дома или на столик у панорамных окон в посёлке Соты.';
+        actionBtn.textContent = 'Перейти к десертам и кофе →';
+        actionBtn.onclick = () => selectCategory('Кофе');
+      } else {
+        kickerEl.textContent = 'Неаполитанская пицца и горячий ужин';
+        titleEl.textContent = 'Тёплый вечер и любимые блюда в посёлке Соты';
+        subtitleEl.textContent = 'Неаполитанская пицца, бельгийские вафли и авторские чаи с доставкой, самовывозом или в зале.';
+        actionBtn.textContent = 'Перейти к пицце →';
+        actionBtn.onclick = () => selectCategory('Пицца и не только');
+      }
+    }
+
+    function updatePromoBanner() {
+      const activePromo = state.promos.find(p => p.is_active && p.discount_type !== 'stamp');
+      const card = document.getElementById('promoBannerCard');
+      if (!activePromo) {
+        card.classList.add('hidden');
+        return;
+      }
+      card.classList.remove('hidden');
+      document.getElementById('promoBannerTitle').textContent = `Скидка ${activePromo.value}% по промокоду ${activePromo.code}`;
+      document.getElementById('promoBannerDesc').textContent = activePromo.description;
+      const btn = document.getElementById('applyBannerPromoBtn');
+      btn.textContent = `Применить ${activePromo.code}`;
+      btn.onclick = () => {
+        applyPromoCode(activePromo.code);
+        openCartModal();
+      };
+    }
+
+    function renderCategories() {
+      const container = document.getElementById('categoryTabsContainer');
+      const rawCategories = Array.from(new Set(state.menu.map(i => i.category).filter(Boolean)));
+      const categories = ['Все', 'Любимое у гостей', ...rawCategories];
+
+      container.innerHTML = '';
+      categories.forEach(cat => {
+        const isActive = state.selectedCategory === cat;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = cat;
+        btn.className = isActive
+          ? 'px-4 py-2 rounded-full bg-pine-800 text-white text-xs sm:text-sm font-bold whitespace-nowrap shadow-xs transition'
+          : 'px-4 py-2 rounded-full bg-white hover:bg-stone-100 border border-stone-200 text-slate-700 text-xs sm:text-sm font-medium whitespace-nowrap transition';
+        btn.addEventListener('click', () => selectCategory(cat));
+        container.appendChild(btn);
+      });
+    }
+
+    function selectCategory(category) {
+      state.selectedCategory = category;
+      renderCategories();
+      renderMenu();
+    }
+
+    function getFilteredMenu() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.menu.filter(item => {
+        const matchesCategory =
+          state.selectedCategory === 'Все' ||
+          (state.selectedCategory === 'Любимое у гостей' && item.is_hit) ||
+          item.category === state.selectedCategory;
+
+        const matchesQuery =
+          !q ||
+          item.title.toLowerCase().includes(q) ||
+          item.description.toLowerCase().includes(q) ||
+          item.category.toLowerCase().includes(q);
+
+        return matchesCategory && matchesQuery;
+      });
     }
 
     function parseModifiers(rawJson) {
-      if (!rawJson) return [];
       if (Array.isArray(rawJson)) return rawJson;
       try {
-        const parsed = JSON.parse(String(rawJson));
+        const parsed = JSON.parse(String(rawJson || '[]'));
         return Array.isArray(parsed) ? parsed : [];
       } catch (e) {
         return [];
       }
     }
 
-    function formatTimeSetting(rawVal, fallbackTime) {
-      if (rawVal === null || rawVal === undefined || rawVal === '') {
-        return fallbackTime;
-      }
-      const str = String(rawVal).trim();
-      const plainMatch = str.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
-      if (plainMatch) {
-        return `${plainMatch[1].padStart(2, '0')}:${plainMatch[2]}`;
-      }
-      if (str.includes('T')) {
-        const parsedDate = new Date(str);
-        if (!Number.isNaN(parsedDate.getTime())) {
-          const hh = String(parsedDate.getUTCHours()).padStart(2, '0');
-          const mm = String(parsedDate.getUTCMinutes()).padStart(2, '0');
-          return `${hh}:${mm}`;
-        }
-      }
-      return str;
-    }
-
-    function getCategoryEmoji(categoryName) {
-      const cat = String(categoryName || '').toLowerCase();
-      if (cat.includes('пицц') || cat.includes('хачапури')) return '🍕';
-      if (cat.includes('десерт') || cat.includes('вафл') || cat.includes('сырник')) return '🧇';
-      if (cat.includes('кофе')) return '☕';
-      if (cat.includes('чай')) return '🍵';
-      if (cat.includes('лимонад') || cat.includes('напит')) return '🥤';
-      if (cat.includes('салат')) return '🥗';
-      if (cat.includes('суп')) return '🍲';
-      if (cat.includes('снек') || cat.includes('закуск')) return '🍤';
-      if (cat.includes('горяч')) return '🍽️';
-      return '✨';
-    }
-
-    function showInfoBanner(text, tone = 'info') {
-      const banner = document.getElementById('infoBanner');
-      if (!banner) return;
-      banner.className = 'rounded-2xl px-4 py-3 text-xs sm:text-sm flex items-center justify-between gap-3 ';
-      if (tone === 'warn') {
-        banner.className += 'bg-amber-100/90 text-amber-950 border border-amber-300';
-      } else {
-        banner.className += 'bg-emerald-50 text-pine border border-emerald-200';
-      }
-      banner.innerHTML = `<span>${escapeHtml(text)}</span><button type="button" class="text-xs font-bold opacity-70 hover:opacity-100" onclick="this.parentElement.classList.add('hidden')">✕</button>`;
-      banner.classList.remove('hidden');
-    }
-
-    async function loadAppData(forceRefresh = false) {
-      if (!forceRefresh) {
-        const cached = loadJson(STORAGE_KEYS.CACHE, null);
-        if (cached && cached.timestamp && (Date.now() - cached.timestamp) < APP_CONFIG.CACHE_TTL_MS) {
-          applyLoadedPayload(cached.payload);
-          return;
-        }
-      } else {
-        try {
-          localStorage.removeItem(STORAGE_KEYS.CACHE);
-        } catch (e) {}
-      }
-
-      if (!APP_CONFIG.GAS_WEB_APP_URL) {
-        applyLoadedPayload(FALLBACK_DATA);
-        return;
-      }
-
-      try {
-        const sep = APP_CONFIG.GAS_WEB_APP_URL.includes('?') ? '&' : '?';
-        const fetchUrl = `${APP_CONFIG.GAS_WEB_APP_URL}${sep}_ts=${Date.now()}`;
-        const response = await fetch(fetchUrl, {
-          method: 'GET',
-          cache: 'reload'
-        });
-        if (!response.ok) {
-          throw new Error(`HTTP ${response.status}`);
-        }
-        const data = await response.json();
-        if (!data || !data.ok) {
-          throw new Error((data && data.error) || 'Некорректный ответ сервера');
-        }
-
-        const normalizedPayload = {
-          settings: { ...FALLBACK_DATA.settings, ...(data.settings || {}) },
-          menu: Array.isArray(data.menu) && data.menu.length > 0 ? data.menu : FALLBACK_DATA.menu,
-          promos: Array.isArray(data.promos) && data.promos.length > 0 ? data.promos : FALLBACK_DATA.promos
-        };
-
-        saveJson(STORAGE_KEYS.CACHE, {
-          timestamp: Date.now(),
-          payload: normalizedPayload
-        });
-
-        applyLoadedPayload(normalizedPayload);
-        if (forceRefresh) {
-          showInfoBanner('Меню и цены обновлены из Google Таблицы.');
-        }
-      } catch (err) {
-        applyLoadedPayload(FALLBACK_DATA);
-        showInfoBanner('Показано резервное меню. Проверьте интернет или доступ к таблице.', 'warn');
-      }
-    }
-
-    function applyLoadedPayload(payload) {
-      state.settings = { ...FALLBACK_DATA.settings, ...(payload.settings || {}) };
-      state.menu = (payload.menu || [])
-        .map(item => ({
-          ...item,
-          price: Number(item.price) || 0,
-          old_price: item.old_price ? Number(item.old_price) : 0,
-          is_available: parseBoolean(item.is_available),
-          is_hit: parseBoolean(item.is_hit),
-          modifiers: parseModifiers(item.modifiers_json)
-        }))
-        .filter(item => item.is_available && item.title);
-
-      state.promos = (payload.promos || []).filter(p => parseBoolean(p.is_active));
-
-      const cafeName = state.settings.cafe_name || APP_CONFIG.DEFAULT_CAFE_NAME;
-      const address = state.settings.address || APP_CONFIG.DEFAULT_ADDRESS;
-      const breakfastStart = formatTimeSetting(state.settings.breakfast_start, '10:00');
-      const breakfastEnd = formatTimeSetting(state.settings.breakfast_end, '13:00');
-
-      document.getElementById('cafeNameEl').textContent = cafeName;
-      document.getElementById('cafeAddressEl').textContent = address;
-      document.getElementById('kitchenStatusBadge').textContent = state.settings.kitchen_status || 'Принимаем заказы';
-      document.getElementById('footerAddressEl').textContent = `${address} • Завтраки с ${breakfastStart} до ${breakfastEnd}`;
-
-      const resolvedGisUrl = state.settings.gis_url || APP_CONFIG.DEFAULT_GIS_URL;
-      document.getElementById('gisLinkEl').href = resolvedGisUrl;
-      const headerGisEl = document.getElementById('headerGisLink');
-      if (headerGisEl) headerGisEl.href = resolvedGisUrl;
-
-      updateTimeHeroBanner(breakfastStart, breakfastEnd);
-      renderCategoryChips();
-      renderMenuGrid();
-      updateCartUi();
-      updateLoyaltyUi();
-    }
-
-    function updateTimeHeroBanner(breakfastStart, breakfastEnd) {
-      const now = new Date();
-      const currentMinutes = now.getHours() * 60 + now.getMinutes();
-      const [sH, sM] = breakfastStart.split(':').map(Number);
-      const [eH, eM] = breakfastEnd.split(':').map(Number);
-      const startMin = (sH || 10) * 60 + (sM || 0);
-      const endMin = (eH || 13) * 60 + (eM || 0);
-
-      const isBreakfastTime = currentMinutes >= startMin && currentMinutes < endMin;
-      const badgeEl = document.getElementById('timeHeroBadge');
-      const titleEl = document.getElementById('timeHeroTitle');
-      const subEl = document.getElementById('timeHeroSubtitle');
-      const btnEl = document.getElementById('heroQuickActionBtn');
-
-      if (isBreakfastTime) {
-        badgeEl.textContent = `Утро в посёлке Соты • ${breakfastStart}–${breakfastEnd}`;
-        titleEl.textContent = 'Время неспешных завтраков и свежего кофе';
-        subEl.textContent = 'Сырники, бельгийские вафли и ароматный капучино к вашему выходу из дома.';
-        btnEl.textContent = 'Перейти к десертам и кофе';
-        btnEl.onclick = () => {
-          const targetCat = getCategories().find(c => c.toLowerCase().includes('десерт') || c.toLowerCase().includes('кофе')) || 'Все';
-          selectCategory(targetCat);
-        };
-      } else {
-        badgeEl.textContent = 'Неаполитанская пицца и горячий ужин';
-        titleEl.textContent = 'Тёплый вечер и любимые блюда в посёлке Соты';
-        subEl.textContent = 'Пицца, салаты, супы, бельгийские вафли и авторские чаи с доставкой, самовывозом или в зале.';
-        btnEl.textContent = 'Перейти к пицце →';
-        btnEl.onclick = () => {
-          const targetCat = getCategories().find(c => c.toLowerCase().includes('пицц')) || 'Все';
-          selectCategory(targetCat);
-        };
-      }
-    }
-
-    function getCategories() {
-      const unique = new Set(['Все', 'Любимое у гостей']);
-      state.menu.forEach(item => {
-        if (item.category) {
-          unique.add(String(item.category).trim());
-        }
-      });
-      return Array.from(unique);
-    }
-
-    function selectCategory(cat) {
-      state.selectedCategory = cat;
-      renderCategoryChips();
-      renderMenuGrid();
-    }
-
-    function renderCategoryChips() {
-      const container = document.getElementById('categoryChipsContainer');
-      if (!container) return;
-      const categories = getCategories();
-      container.innerHTML = '';
-
-      categories.forEach(cat => {
-        const isActive = state.selectedCategory === cat;
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = isActive
-          ? 'shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-semibold bg-pine text-white shadow-xs transition'
-          : 'shrink-0 px-4 py-2 rounded-full text-xs sm:text-sm font-medium bg-white text-slate-700 border border-slate-200 hover:border-pine/40 transition';
-        btn.textContent = cat;
-        btn.addEventListener('click', () => selectCategory(cat));
-        container.appendChild(btn);
-      });
-    }
-
-    function renderMenuGrid() {
+    function renderMenu() {
       const grid = document.getElementById('menuGrid');
       const emptyState = document.getElementById('emptyMenuState');
-      const counterLabel = document.getElementById('itemsCounterLabel');
+      const countBadge = document.getElementById('menuCountBadge');
       const heading = document.getElementById('menuSectionHeading');
-      if (!grid) return;
 
-      const query = state.searchQuery.trim().toLowerCase();
-      const filtered = state.menu.filter(item => {
-        const matchesCategory =
-          state.selectedCategory === 'Все' ||
-          (state.selectedCategory === 'Любимое у гостей' && item.is_hit) ||
-          String(item.category).trim() === state.selectedCategory;
-
-        const matchesQuery =
-          !query ||
-          String(item.title).toLowerCase().includes(query) ||
-          String(item.description).toLowerCase().includes(query) ||
-          String(item.category).toLowerCase().includes(query);
-
-        return matchesCategory && matchesQuery;
-      });
-
+      const items = getFilteredMenu();
       heading.textContent = state.selectedCategory === 'Все' ? 'Меню' : state.selectedCategory;
-      counterLabel.textContent = `${filtered.length} поз.`;
-      grid.innerHTML = '';
+      countBadge.textContent = `${items.length} поз.`;
 
-      if (filtered.length === 0) {
+      if (items.length === 0) {
+        grid.innerHTML = '';
         emptyState.classList.remove('hidden');
         return;
       }
+
       emptyState.classList.add('hidden');
+      grid.innerHTML = '';
 
-      filtered.forEach(dish => {
-        const hasPhoto = Boolean(dish.image_url && String(dish.image_url).trim() !== '');
+      items.forEach(item => {
         const card = document.createElement('article');
-        card.className = 'rounded-3xl bg-white border border-slate-200/80 overflow-hidden shadow-2xs hover:shadow-md transition flex flex-col justify-between cursor-pointer';
+        card.className = 'group rounded-3xl bg-white border border-stone-200/90 hover:border-pine-700/40 p-4 flex flex-col justify-between gap-3.5 transition shadow-2xs cursor-pointer';
 
-        const mediaBlock = hasPhoto
-          ? `
-            <div class="relative h-44 bg-slate-100 overflow-hidden">
-              <img src="${escapeHtml(dish.image_url)}" alt="${escapeHtml(dish.title)}" loading="lazy" class="w-full h-full object-cover" onerror="this.parentElement.style.display='none'" />
-              ${dish.is_hit ? '<span class="absolute top-3 left-3 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100/95 text-amber-950 shadow-2xs">Любимое у гостей</span>' : ''}
-            </div>
-          `
-          : `
-            <div class="relative px-4 pt-4 pb-2 bg-gradient-to-br from-emerald-50/80 via-amber-50/40 to-slate-50 flex items-center justify-between">
-              <span class="inline-flex items-center justify-center w-10 h-10 rounded-2xl bg-white border border-slate-200/80 text-xl shadow-2xs">
-                ${getCategoryEmoji(dish.category)}
-              </span>
-              ${dish.is_hit ? '<span class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-100 text-amber-950">Любимое у гостей</span>' : ''}
+        const hasPhoto = Boolean(item.image_url && /^https?:\/\//i.test(item.image_url));
+        const modifiers = parseModifiers(item.modifiers_json);
+
+        let imageBlock = '';
+        if (hasPhoto) {
+          imageBlock = `
+            <div class="rounded-2xl overflow-hidden bg-stone-100 aspect-[16/10] mb-1">
+              <img src="${escapeHtml(item.image_url)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-300" onerror="this.parentElement.style.display='none'" />
             </div>
           `;
+        }
+
+        const hitBadge = item.is_hit
+          ? `<span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 text-[10px] font-bold">Любимое у гостей</span>`
+          : '';
+
+        const weightBadge = item.weight_g
+          ? `<span class="text-[11px] font-medium text-slate-400">${escapeHtml(item.weight_g)}</span>`
+          : '';
+
+        const oldPriceHtml = item.old_price && item.old_price > item.price
+          ? `<span class="text-xs text-slate-400 line-through">${item.old_price} ₽</span>`
+          : '';
+
+        const modHintHtml = modifiers.length > 0
+          ? `<span class="text-[11px] font-medium text-pine-700">+ выбор варианта</span>`
+          : '';
 
         card.innerHTML = `
-          <div>
-            ${mediaBlock}
-            <div class="p-4 space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-medium text-slate-400 uppercase tracking-wide">${escapeHtml(dish.category)}</span>
-                ${dish.weight_g ? `<span class="text-xs text-slate-500 font-medium">${escapeHtml(dish.weight_g)}</span>` : ''}
+          <div class="space-y-2">
+            ${imageBlock}
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400">${escapeHtml(item.category)}</span>
+                ${hitBadge}
               </div>
-              <h3 class="text-base font-bold text-slate-900 leading-snug">${escapeHtml(dish.title)}</h3>
-              <p class="text-xs sm:text-sm text-slate-500 line-clamp-2 leading-relaxed">${escapeHtml(dish.description)}</p>
+              ${weightBadge}
             </div>
+            <h3 class="text-base font-extrabold text-slate-900 leading-snug group-hover:text-pine-800 transition">
+              ${escapeHtml(item.title)}
+            </h3>
+            ${item.description ? `<p class="text-xs text-slate-500 leading-relaxed line-clamp-2">${escapeHtml(item.description)}</p>` : ''}
           </div>
 
-          <div class="px-4 pb-4 pt-2 flex items-center justify-between gap-2">
-            <div>
-              ${dish.old_price > dish.price ? `<span class="block text-xs text-slate-400 line-through">${formatRub(dish.old_price)}</span>` : ''}
-              <span class="text-base font-bold text-slate-900">${formatRub(dish.price)}</span>
+          <div class="pt-2 border-t border-stone-100 flex items-center justify-between gap-2">
+            <div class="flex items-baseline gap-2">
+              <span class="text-base font-extrabold text-slate-900">${item.price} ₽</span>
+              ${oldPriceHtml}
+              ${modHintHtml}
             </div>
-            <div class="flex items-center gap-1.5">
-              <button type="button" class="quick-add-btn w-9 h-9 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-pine font-bold text-base flex items-center justify-center transition" title="Быстро добавить в корзину">
-                +
-              </button>
-              <button type="button" class="open-dish-btn px-3.5 py-2 rounded-xl bg-pine hover:bg-pineDark text-white text-xs font-semibold transition">
-                Выбрать
-              </button>
-            </div>
+            <button
+              type="button"
+              class="quick-add-btn w-9 h-9 rounded-2xl bg-pine-50 hover:bg-pine-800 text-pine-800 hover:text-white font-extrabold text-lg flex items-center justify-center transition shrink-0"
+              aria-label="Добавить ${escapeHtml(item.title)}"
+            >
+              +
+            </button>
           </div>
         `;
 
         card.addEventListener('click', (e) => {
           if (e.target.closest('.quick-add-btn')) {
             e.stopPropagation();
-            addToCart({
-              dishId: dish.id,
-              title: dish.title,
-              category: dish.category,
-              basePrice: dish.price,
-              modifiers: [],
-              qty: 1
-            });
-            showInfoBanner(`«${dish.title}» добавлено в корзину.`);
+            if (modifiers.length > 0) {
+              openItemModal(item);
+            } else {
+              addToCart(item, 1, []);
+              showToast(`Добавлено: ${item.title}`, 'success');
+            }
             return;
           }
-          openDishModal(dish);
+          openItemModal(item);
         });
 
         grid.appendChild(card);
       });
     }
 
-    function openDishModal(dish) {
-      state.activeDish = dish;
-      state.modalQty = 1;
-      state.modalSelectedModifiers = [];
+    /**
+     * Модальное окно товара.
+     */
+    function openItemModal(item) {
+      state.activeItemModal = item;
+      state.activeItemQty = 1;
+      state.activeItemSelectedMods = new Set();
 
-      const imgEl = document.getElementById('dishModalImg');
-      const imgWrapper = document.getElementById('dishModalImgWrapper');
-      if (dish.image_url) {
-        imgEl.src = dish.image_url;
-        imgEl.alt = dish.title;
-        if (imgWrapper) imgWrapper.classList.remove('hidden');
+      const modal = document.getElementById('itemModal');
+      const imgWrap = document.getElementById('itemModalImageWrap');
+      const imgEl = document.getElementById('itemModalImg');
+
+      if (item.image_url && /^https?:\/\//i.test(item.image_url)) {
+        imgEl.src = item.image_url;
+        imgEl.alt = item.title;
+        imgWrap.classList.remove('hidden');
       } else {
-        imgEl.src = '';
-        if (imgWrapper) imgWrapper.classList.add('hidden');
+        imgWrap.classList.add('hidden');
       }
 
-      document.getElementById('dishModalTitle').textContent = dish.title;
-      document.getElementById('dishModalWeight').textContent = dish.weight_g || dish.category;
-      document.getElementById('dishModalDesc').textContent = dish.description || 'Свежее блюдо из меню кафе «The Стекляшка».';
+      document.getElementById('itemModalCategory').textContent = item.category;
+      document.getElementById('itemModalWeight').textContent = item.weight_g || '';
+      document.getElementById('itemModalTitle').textContent = item.title;
+      document.getElementById('itemModalDesc').textContent = item.description || '';
+      document.getElementById('itemModalQty').textContent = '1';
 
-      const modSection = document.getElementById('dishModifiersSection');
-      const modList = document.getElementById('dishModifiersList');
-      modList.innerHTML = '';
+      const modifiers = parseModifiers(item.modifiers_json);
+      const modSection = document.getElementById('itemModifiersSection');
+      const modList = document.getElementById('itemModifiersList');
 
-      if (dish.modifiers && dish.modifiers.length > 0) {
+      if (modifiers.length > 0) {
         modSection.classList.remove('hidden');
-        dish.modifiers.forEach((mod, idx) => {
-          const label = document.createElement('label');
-          label.className = 'flex items-center justify-between p-3 rounded-2xl border border-slate-200 hover:border-pine/50 cursor-pointer transition';
-          label.innerHTML = `
+        modList.innerHTML = '';
+        modifiers.forEach((mod, idx) => {
+          const row = document.createElement('label');
+          row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl border border-stone-200 hover:border-pine-700/50 cursor-pointer transition';
+          row.innerHTML = `
             <div class="flex items-center gap-2.5">
-              <input type="checkbox" data-mod-idx="${idx}" class="w-4 h-4 accent-pine rounded" />
+              <input type="checkbox" data-mod-idx="${idx}" class="w-4 h-4 accent-pine-800 rounded" />
               <span class="text-sm font-medium text-slate-800">${escapeHtml(mod.name)}</span>
             </div>
-            <span class="text-xs font-semibold text-pine">+${formatRub(mod.price)}</span>
+            <span class="text-xs font-bold text-pine-800">+${Number(mod.price || 0)} ₽</span>
           `;
-          const checkbox = label.querySelector('input');
-          checkbox.addEventListener('change', () => {
-            if (checkbox.checked) {
-              state.modalSelectedModifiers.push(mod);
+          row.querySelector('input').addEventListener('change', (e) => {
+            if (e.target.checked) {
+              state.activeItemSelectedMods.add(idx);
             } else {
-              state.modalSelectedModifiers = state.modalSelectedModifiers.filter(m => m.name !== mod.name);
+              state.activeItemSelectedMods.delete(idx);
             }
-            updateDishModalPrice();
+            updateItemModalTotal();
           });
-          modList.appendChild(label);
+          modList.appendChild(row);
         });
       } else {
         modSection.classList.add('hidden');
+        modList.innerHTML = '';
       }
 
-      updateDishModalPrice();
-      document.getElementById('dishModal').classList.remove('hidden');
+      updateItemModalTotal();
+      modal.classList.remove('hidden');
     }
 
-    function updateDishModalPrice() {
-      if (!state.activeDish) return;
-      document.getElementById('modalQtyValue').textContent = String(state.modalQty);
-      const modsSum = state.modalSelectedModifiers.reduce((acc, m) => acc + (Number(m.price) || 0), 0);
-      const total = (Number(state.activeDish.price) + modsSum) * state.modalQty;
-      document.getElementById('addDishToCartBtn').textContent = `Добавить • ${formatRub(total)}`;
+    function closeItemModal() {
+      document.getElementById('itemModal').classList.add('hidden');
+      state.activeItemModal = null;
     }
 
-    function addToCart(item) {
-      const modKey = (item.modifiers || []).map(m => m.name).sort().join('|');
-      const cartKey = `${item.dishId}::${modKey}`;
+    function updateItemModalTotal() {
+      const item = state.activeItemModal;
+      if (!item) return;
+      const modifiers = parseModifiers(item.modifiers_json);
+      let modsSum = 0;
+      state.activeItemSelectedMods.forEach(idx => {
+        if (modifiers[idx]) modsSum += Number(modifiers[idx].price || 0);
+      });
+      const total = (item.price + modsSum) * state.activeItemQty;
+      document.getElementById('itemModalQty').textContent = String(state.activeItemQty);
+      document.getElementById('confirmAddItemBtn').textContent = `Добавить • ${total} ₽`;
+    }
+
+    /**
+     * Управление корзиной.
+     */
+    function addToCart(item, qty, selectedModifiers) {
+      const modKey = selectedModifiers.map(m => m.name).sort().join('|');
+      const cartKey = `${item.id}::${modKey}`;
+      const unitPrice = item.price + selectedModifiers.reduce((acc, m) => acc + Number(m.price || 0), 0);
+
       const existing = state.cart.find(c => c.cartKey === cartKey);
-
       if (existing) {
-        existing.qty += item.qty;
+        existing.qty += qty;
       } else {
         state.cart.push({
           cartKey,
-          dishId: item.dishId,
-          title: item.title,
+          id: item.id,
           category: item.category,
-          basePrice: Number(item.basePrice) || 0,
-          modifiers: item.modifiers || [],
-          qty: item.qty
+          title: item.title,
+          unitPrice,
+          qty,
+          modifiers: selectedModifiers,
         });
       }
-
       saveJson(STORAGE_KEYS.CART, state.cart);
       updateCartUi();
     }
 
-    function calculateCartTotals() {
-      const subtotal = state.cart.reduce((sum, item) => {
-        const modsPrice = (item.modifiers || []).reduce((mSum, m) => mSum + (Number(m.price) || 0), 0);
-        return sum + (item.basePrice + modsPrice) * item.qty;
-      }, 0);
+    function updateCartItemQty(cartKey, delta) {
+      const idx = state.cart.findIndex(c => c.cartKey === cartKey);
+      if (idx === -1) return;
+      state.cart[idx].qty += delta;
+      if (state.cart[idx].qty <= 0) {
+        state.cart.splice(idx, 1);
+      }
+      saveJson(STORAGE_KEYS.CART, state.cart);
+      updateCartUi();
+    }
 
+    function isDrinkForStamp(category) {
+      const cat = String(category || '').toLowerCase();
+      return cat.includes('кофе') || cat.includes('чай');
+    }
+
+    function calculateCartTotals() {
+      const subtotal = state.cart.reduce((sum, item) => sum + item.unitPrice * item.qty, 0);
       let discount = 0;
-      if (state.appliedPromo && subtotal > 0) {
-        if (state.appliedPromo.discount_type === 'percent') {
-          discount = Math.round(subtotal * (Number(state.appliedPromo.value) || 0) / 100);
-        } else if (state.appliedPromo.discount_type === 'fixed') {
-          discount = Math.min(subtotal, Number(state.appliedPromo.value) || 0);
+
+      // Бонус по карте гостя (6-й напиток за наш счёт)
+      const useLoyalty = document.getElementById('useLoyaltyRewardCheckbox')?.checked && state.stamps >= 5;
+      if (useLoyalty) {
+        const drinkItems = state.cart.filter(c => isDrinkForStamp(c.category));
+        if (drinkItems.length > 0) {
+          const cheapestDrink = Math.min(...drinkItems.map(d => d.unitPrice));
+          discount += cheapestDrink;
         }
       }
 
-      return {
-        subtotal,
-        discount,
-        total: Math.max(0, subtotal - discount)
-      };
+      // Промокод
+      if (state.appliedPromo && subtotal > 0) {
+        if (state.appliedPromo.discount_type === 'percent') {
+          discount += Math.round((subtotal - discount) * (state.appliedPromo.value / 100));
+        } else if (state.appliedPromo.discount_type === 'fixed') {
+          discount += state.appliedPromo.value;
+        }
+      }
+
+      discount = Math.min(discount, subtotal);
+      const finalTotal = Math.max(0, subtotal - discount);
+      return { subtotal, discount, finalTotal, useLoyalty };
     }
 
     function updateCartUi() {
-      const totalItems = state.cart.reduce((acc, item) => acc + item.qty, 0);
-      const { subtotal, discount, total } = calculateCartTotals();
+      const totalCount = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const { subtotal, discount, finalTotal } = calculateCartTotals();
 
-      document.getElementById('cartCountPill').textContent = String(totalItems);
-      document.getElementById('cartTotalPill').textContent = formatRub(total);
-      document.getElementById('subtotalAmountEl').textContent = formatRub(subtotal);
-      document.getElementById('finalTotalAmountEl').textContent = formatRub(total);
+      document.getElementById('cartBarCount').textContent = String(totalCount);
+      document.getElementById('cartBarTotal').textContent = `${finalTotal} ₽`;
 
-      const discountRow = document.getElementById('discountRowEl');
+      const container = document.getElementById('cartItemsContainer');
+      if (state.cart.length === 0) {
+        container.innerHTML = `
+          <div class="rounded-2xl bg-stone-50 border border-stone-200 p-6 text-center space-y-1">
+            <p class="text-sm font-bold text-slate-800">Корзина пока пуста</p>
+            <p class="text-xs text-slate-500">Выберите пиццу, вафли или напитки из меню.</p>
+          </div>
+        `;
+      } else {
+        container.innerHTML = '';
+        state.cart.forEach(item => {
+          const row = document.createElement('div');
+          row.className = 'flex items-center justify-between gap-3 p-3 rounded-2xl bg-stone-50 border border-stone-200/80';
+          const modText = item.modifiers.length > 0
+            ? `<div class="text-[11px] text-pine-700 mt-0.5">+ ${item.modifiers.map(m => escapeHtml(m.name)).join(', ')}</div>`
+            : '';
+          row.innerHTML = `
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-bold text-slate-900 leading-snug">${escapeHtml(item.title)}</div>
+              ${modText}
+              <div class="text-xs font-semibold text-slate-500 mt-1">${item.unitPrice * item.qty} ₽</div>
+            </div>
+            <div class="flex items-center gap-2 bg-white border border-stone-200 rounded-xl px-2 py-1 shrink-0">
+              <button type="button" class="cart-minus w-6 h-6 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-xs">−</button>
+              <span class="w-4 text-center text-xs font-extrabold">${item.qty}</span>
+              <button type="button" class="cart-plus w-6 h-6 rounded-lg bg-stone-100 hover:bg-stone-200 font-bold text-xs">+</button>
+            </div>
+          `;
+          row.querySelector('.cart-minus').addEventListener('click', () => updateCartItemQty(item.cartKey, -1));
+          row.querySelector('.cart-plus').addEventListener('click', () => updateCartItemQty(item.cartKey, 1));
+          container.appendChild(row);
+        });
+      }
+
+      // Блок допродажи
+      renderUpsellSuggestions();
+
+      // Блок списания бонусного напитка
+      const loyaltyBox = document.getElementById('loyaltyRewardBox');
+      const hasDrinkInCart = state.cart.some(c => isDrinkForStamp(c.category));
+      if (state.stamps >= 5 && hasDrinkInCart) {
+        loyaltyBox.classList.remove('hidden');
+      } else {
+        loyaltyBox.classList.add('hidden');
+        document.getElementById('useLoyaltyRewardCheckbox').checked = false;
+      }
+
+      document.getElementById('cartSubtotalText').textContent = `${subtotal} ₽`;
+      const discountRow = document.getElementById('cartDiscountRow');
       if (discount > 0) {
         discountRow.classList.remove('hidden');
-        document.getElementById('discountAmountEl').textContent = `−${formatRub(discount)}`;
+        document.getElementById('cartDiscountText').textContent = `−${discount} ₽`;
       } else {
         discountRow.classList.add('hidden');
       }
-
-      renderCartItems();
-      renderUpsellSuggestions();
-    }
-
-    function renderCartItems() {
-      const container = document.getElementById('cartItemsContainer');
-      if (!container) return;
-
-      if (state.cart.length === 0) {
-        container.innerHTML = `
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-6 text-center space-y-1">
-            <p class="text-sm font-semibold text-slate-800">Корзина пока пуста</p>
-            <p class="text-xs text-slate-500">Выберите пиццу, вафли или напиток из меню «The Стекляшки».</p>
-          </div>
-        `;
-        return;
-      }
-
-      container.innerHTML = '';
-      state.cart.forEach((item, index) => {
-        const modsPrice = (item.modifiers || []).reduce((mSum, m) => mSum + (Number(m.price) || 0), 0);
-        const lineTotal = (item.basePrice + modsPrice) * item.qty;
-        const modsLabel = (item.modifiers || []).map(m => m.name).join(', ');
-
-        const row = document.createElement('div');
-        row.className = 'rounded-2xl border border-slate-200 p-3.5 flex items-center justify-between gap-3';
-        row.innerHTML = `
-          <div class="min-w-0">
-            <div class="text-sm font-bold text-slate-900 truncate">${escapeHtml(item.title)}</div>
-            ${modsLabel ? `<div class="text-xs text-slate-500 mt-0.5">+ ${escapeHtml(modsLabel)}</div>` : ''}
-            <div class="text-xs font-semibold text-pine mt-1">${formatRub(lineTotal)}</div>
-          </div>
-
-          <div class="flex items-center gap-1.5 bg-slate-100 rounded-xl p-1 shrink-0">
-            <button type="button" data-action="dec" class="w-8 h-8 rounded-lg bg-white text-slate-800 font-bold shadow-2xs">−</button>
-            <span class="w-6 text-center text-xs font-bold">${item.qty}</span>
-            <button type="button" data-action="inc" class="w-8 h-8 rounded-lg bg-white text-slate-800 font-bold shadow-2xs">+</button>
-          </div>
-        `;
-
-        row.querySelector('[data-action="dec"]').addEventListener('click', () => {
-          if (item.qty > 1) {
-            item.qty -= 1;
-          } else {
-            state.cart.splice(index, 1);
-          }
-          saveJson(STORAGE_KEYS.CART, state.cart);
-          updateCartUi();
-        });
-
-        row.querySelector('[data-action="inc"]').addEventListener('click', () => {
-          item.qty += 1;
-          saveJson(STORAGE_KEYS.CART, state.cart);
-          updateCartUi();
-        });
-
-        container.appendChild(row);
-      });
+      document.getElementById('cartFinalTotalText').textContent = `${finalTotal} ₽`;
+      document.getElementById('submitOrderBtn').disabled = state.cart.length === 0;
     }
 
     function renderUpsellSuggestions() {
       const section = document.getElementById('upsellSection');
-      const list = document.getElementById('upsellItemsList');
-      if (!section || !list) return;
-
+      const list = document.getElementById('upsellList');
       if (state.cart.length === 0) {
         section.classList.add('hidden');
         return;
       }
-
-      const cartDishIds = new Set(state.cart.map(c => c.dishId));
+      const inCartIds = new Set(state.cart.map(c => c.id));
       const candidates = state.menu
-        .filter(d => !cartDishIds.has(d.id) && (
-          String(d.category).toLowerCase().includes('чай') ||
-          String(d.category).toLowerCase().includes('кофе') ||
-          String(d.category).toLowerCase().includes('десерт') ||
-          String(d.category).toLowerCase().includes('лимонад')
-        ))
+        .filter(m => !inCartIds.has(m.id) && (m.category === 'Десерты' || m.category === 'Авторский чай' || m.category === 'Кофе'))
         .slice(0, 2);
 
       if (candidates.length === 0) {
@@ -1250,287 +1478,224 @@
 
       section.classList.remove('hidden');
       list.innerHTML = '';
-      candidates.forEach(dish => {
-        const card = document.createElement('button');
-        card.type = 'button';
-        card.className = 'text-left rounded-xl bg-white border border-amber-200/80 p-2.5 hover:border-amberWarm transition flex items-center justify-between gap-2';
-        card.innerHTML = `
+      candidates.forEach(item => {
+        const el = document.createElement('div');
+        el.className = 'flex items-center justify-between gap-2 bg-white rounded-xl px-3 py-2 border border-amber-200/70';
+        el.innerHTML = `
           <div class="min-w-0">
-            <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(dish.title)}</div>
-            <div class="text-[11px] text-slate-500">${formatRub(dish.price)}</div>
+            <div class="text-xs font-bold text-slate-900 truncate">${escapeHtml(item.title)}</div>
+            <div class="text-[11px] text-slate-500">${item.price} ₽</div>
           </div>
-          <span class="px-2 py-1 rounded-lg bg-amber-100 text-amber-950 text-xs font-bold shrink-0">+</span>
+          <button type="button" class="w-7 h-7 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-950 font-bold text-sm shrink-0">+</button>
         `;
-        card.addEventListener('click', () => {
-          addToCart({
-            dishId: dish.id,
-            title: dish.title,
-            category: dish.category,
-            basePrice: dish.price,
-            modifiers: [],
-            qty: 1
-          });
+        el.querySelector('button').addEventListener('click', () => {
+          addToCart(item, 1, []);
+          showToast(`Добавлено: ${item.title}`, 'success');
         });
-        list.appendChild(card);
+        list.appendChild(el);
       });
     }
 
     function applyPromoCode(rawCode) {
       const code = String(rawCode || '').trim().toUpperCase();
-      const statusEl = document.getElementById('promoStatusMsg');
+      const statusEl = document.getElementById('promoStatusText');
       if (!code) {
         state.appliedPromo = null;
-        statusEl.textContent = '';
+        statusEl.classList.add('hidden');
         updateCartUi();
         return;
       }
 
-      const found = state.promos.find(p => String(p.code).trim().toUpperCase() === code && parseBoolean(p.is_active));
+      const found = state.promos.find(p => p.code === code && p.is_active && p.discount_type !== 'stamp');
       if (!found) {
         state.appliedPromo = null;
-        statusEl.className = 'text-xs text-rose-600 font-medium';
-        statusEl.textContent = 'Промокод не найден или временно неактивен.';
+        statusEl.textContent = 'Промокод не найден или неактивен';
+        statusEl.className = 'text-xs font-semibold text-rose-600';
+        statusEl.classList.remove('hidden');
         updateCartUi();
         return;
       }
 
       state.appliedPromo = found;
-      statusEl.className = 'text-xs text-emerald-700 font-medium';
-      statusEl.textContent = `Применён промокод ${code}: ${found.description || 'скидка активирована'}`;
+      document.getElementById('promoCodeInput').value = found.code;
+      statusEl.textContent = `Применён промокод ${found.code} (−${found.value}%)`;
+      statusEl.className = 'text-xs font-semibold text-emerald-700';
+      statusEl.classList.remove('hidden');
       updateCartUi();
+      showToast(`Промокод ${found.code} применён`, 'success');
     }
 
-    function setOrderType(type) {
-      state.orderType = type;
-      document.querySelectorAll('.order-type-btn').forEach(btn => {
-        const active = btn.dataset.orderType === type;
-        btn.className = active
-          ? 'order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-pine shadow-xs whitespace-nowrap'
-          : 'order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap';
-      });
+    function openCartModal() {
+      updateOrderTypeFormFields();
+      updateCartUi();
+      document.getElementById('cartModal').classList.remove('hidden');
+    }
 
+    function closeCartModal() {
+      document.getElementById('cartModal').classList.add('hidden');
+    }
+
+    function updateOrderTypeFormFields() {
       const subtitle = document.getElementById('cartOrderTypeSubtitle');
-      const label = document.getElementById('addressFieldLabel');
+      const label = document.getElementById('addressOrTableLabel');
       const input = document.getElementById('addressOrTableInput');
 
-      if (type === 'Доставка') {
-        subtitle.textContent = 'Способ получения: Доставка по посёлку Соты';
+      subtitle.textContent = `Способ получения: ${state.selectedOrderType}`;
+      if (state.selectedOrderType === 'Доставка') {
         label.textContent = 'Адрес в посёлке Соты *';
-        input.placeholder = 'Улица, дом, подъезд или ориентир';
-      } else if (type === 'С собой') {
-        subtitle.textContent = 'Способ получения: Заберу с собой по пути';
-        label.textContent = 'Комментарий к самовывозу (необязательно)';
-        input.placeholder = 'Например: буду на белом авто или подойду к 18:30';
+        input.placeholder = 'Улица, номер дома / квартиры';
+      } else if (state.selectedOrderType === 'В зале') {
+        label.textContent = 'Номер столика *';
+        input.placeholder = 'Например, Стол №4 у окна';
       } else {
-        subtitle.textContent = 'Способ получения: В зале кафе / за столиком';
-        label.textContent = 'Номер столика или зона *';
-        input.placeholder = 'Например: Стол №4 у окна';
+        label.textContent = 'Комментарий к самовывозу (необязательно)';
+        input.placeholder = 'Например: буду на белом авто или к 18:30';
       }
     }
 
-    function updateLoyaltyUi() {
-      const current = state.stamps % 6;
-      document.getElementById('stampCountBadge').textContent = `${current}/6`;
-
-      const grid = document.getElementById('stampsVisualGrid');
-      if (!grid) return;
-      grid.innerHTML = '';
-
-      for (let i = 1; i <= 6; i++) {
-        const filled = i <= current;
-        const isGift = i === 6;
-        const cell = document.createElement('div');
-        cell.className = filled
-          ? 'aspect-square rounded-2xl bg-pine text-white flex flex-col items-center justify-center text-xs font-bold shadow-xs'
-          : isGift
-            ? 'aspect-square rounded-2xl bg-amber-100 border border-dashed border-amberWarm text-amber-950 flex flex-col items-center justify-center text-[10px] font-bold text-center p-1'
-            : 'aspect-square rounded-2xl bg-slate-100 border border-slate-200 text-slate-400 flex items-center justify-center text-xs font-bold';
-        cell.textContent = isGift ? 'За наш счёт ☕' : (filled ? '✓' : String(i));
-        grid.appendChild(cell);
-      }
-    }
-
-    function showStatusModal(title, text, isSuccess = true) {
-      const badge = document.getElementById('statusModalBadge');
-      badge.className = isSuccess
-        ? 'inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800'
-        : 'inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
-      badge.textContent = isSuccess ? 'Готово' : 'Внимание';
-      document.getElementById('statusModalTitle').textContent = title;
-      document.getElementById('statusModalText').textContent = text;
-      document.getElementById('statusModal').classList.remove('hidden');
-    }
-
+    /**
+     * Отправка заказа в Google Таблицу и сохранение в «Мои заказы».
+     */
     async function submitOrder() {
-      if (state.cart.length === 0) {
-        showStatusModal('Корзина пуста', 'Добавьте хотя бы одно блюдо перед отправкой заказа.', false);
-        return;
-      }
+      if (state.cart.length === 0) return;
 
       const customerName = document.getElementById('customerNameInput').value.trim();
       const phone = document.getElementById('customerPhoneInput').value.trim();
       const addressOrTable = document.getElementById('addressOrTableInput').value.trim();
       const pickupTime = document.getElementById('pickupTimeSelect').value;
       const paymentMethod = document.getElementById('paymentMethodSelect').value;
+      const comment = document.getElementById('orderCommentInput').value.trim();
 
-      if (!customerName || !phone) {
-        showStatusModal('Заполните контакты', 'Пожалуйста, укажите ваше имя и телефон для подтверждения заказа.', false);
+      if (!customerName) {
+        showToast('Укажите ваше имя', 'error');
+        document.getElementById('customerNameInput').focus();
         return;
       }
-
-      if ((state.orderType === 'Доставка' || state.orderType === 'В зале') && !addressOrTable) {
-        showStatusModal(
-          state.orderType === 'Доставка' ? 'Укажите адрес' : 'Укажите номер столика',
-          'Это поможет нам быстро передать горячий заказ именно вам.',
-          false
-        );
+      if (!phone || phone.replace(/\D/g, '').length < 6) {
+        showToast('Укажите корректный номер телефона', 'error');
+        document.getElementById('customerPhoneInput').focus();
+        return;
+      }
+      if ((state.selectedOrderType === 'Доставка' || state.selectedOrderType === 'В зале') && !addressOrTable) {
+        showToast(state.selectedOrderType === 'Доставка' ? 'Укажите адрес доставки' : 'Укажите номер столика', 'error');
+        document.getElementById('addressOrTableInput').focus();
         return;
       }
 
       saveJson(STORAGE_KEYS.CUSTOMER, { customerName, phone, addressOrTable });
 
-      const { total } = calculateCartTotals();
-      const itemsSummary = state.cart
-        .map(item => {
-          const mods = (item.modifiers || []).map(m => m.name).join(', ');
-          return `${item.title}${mods ? ` (${mods})` : ''} × ${item.qty}`;
-        })
-        .join('; ');
+      const { finalTotal, useLoyalty } = calculateCartTotals();
+      const itemsLines = state.cart.map(item => {
+        const mods = item.modifiers.length > 0 ? ` (${item.modifiers.map(m => m.name).join(', ')})` : '';
+        return `${item.title}${mods} × ${item.qty}`;
+      });
+      if (state.appliedPromo) {
+        itemsLines.push(`[Промокод: ${state.appliedPromo.code}]`);
+      }
+      if (useLoyalty) {
+        itemsLines.push('[Бонус: напиток за наш счёт]');
+      }
+      if (comment) {
+        itemsLines.push(`[Комментарий: ${comment}]`);
+      }
 
-      const orderPayload = {
-        order_type: state.orderType,
+      const payload = {
+        order_type: state.selectedOrderType,
         pickup_time: pickupTime,
         customer_name: customerName,
         phone,
         address_or_table: addressOrTable || 'Самовывоз из кафе',
-        items_summary: itemsSummary,
-        total_price: total,
-        payment_method: paymentMethod
+        items_summary: itemsLines.join('; '),
+        total_price: finalTotal,
+        payment_method: paymentMethod,
       };
 
       const submitBtn = document.getElementById('submitOrderBtn');
       submitBtn.disabled = true;
       submitBtn.textContent = 'Отправляем заказ...';
 
+      let createdOrderId = `LOC-${Date.now().toString().slice(-6)}`;
       try {
-        let createdOrderId = 'LOCAL-' + Date.now().toString().slice(-6);
-
-        if (APP_CONFIG.GAS_WEB_APP_URL) {
-          const response = await fetch(APP_CONFIG.GAS_WEB_APP_URL, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'text/plain;charset=utf-8'
-            },
-            body: JSON.stringify(orderPayload)
-          });
-
-          const result = await response.json();
-          if (!result || !result.ok) {
-            throw new Error((result && result.error) || 'Сервер не подтвердил заказ');
-          }
-          createdOrderId = result.order_id || createdOrderId;
+        const res = await fetch(APP_CONFIG.GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (data && data.ok && data.order_id) {
+          createdOrderId = data.order_id;
         }
-
-        // Начисляем штампы в карту гостя за заказанные напитки
-        const drinksOrdered = state.cart.reduce((sum, item) => {
-          const cat = String(item.category || '').toLowerCase();
-          if (cat.includes('кофе') || cat.includes('чай') || cat.includes('напит')) {
-            return sum + item.qty;
-          }
-          return sum;
-        }, 0);
-
-        if (drinksOrdered > 0) {
-          state.stamps += drinksOrdered;
-          saveJson(STORAGE_KEYS.STAMPS, state.stamps);
-          updateLoyaltyUi();
-        }
-
-        state.cart = [];
-        state.appliedPromo = null;
-        document.getElementById('promoInput').value = '';
-        document.getElementById('promoStatusMsg').textContent = '';
-        saveJson(STORAGE_KEYS.CART, []);
-        updateCartUi();
-        document.getElementById('cartModal').classList.add('hidden');
-
-        // Сохраняем заказ в локальную историю «Мои заказы» для отслеживания статуса
-        const savedOrderRecord = {
-          order_id: createdOrderId,
-          created_at: new Date().toLocaleString('ru-RU', {
-            day: '2-digit',
-            month: '2-digit',
-            hour: '2-digit',
-            minute: '2-digit'
-          }),
-          order_type: orderPayload.order_type,
-          pickup_time: orderPayload.pickup_time,
-          address_or_table: orderPayload.address_or_table,
-          items_summary: orderPayload.items_summary,
-          total_price: total,
-          payment_method: orderPayload.payment_method,
-          status: 'Новый'
-        };
-        state.orders.unshift(savedOrderRecord);
-        if (state.orders.length > 30) {
-          state.orders = state.orders.slice(0, 30);
-        }
-        saveJson(STORAGE_KEYS.ORDERS, state.orders);
-        updateMyOrdersUi();
-
-        showStatusModal(
-          `Заказ ${createdOrderId} оформлен`,
-          `Спасибо, ${customerName}! Мы передали заказ на сумму ${formatRub(total)} в «${state.settings.cafe_name || 'The Стекляшка'}». За статусом приготовления можно следить в разделе «Мои заказы».`
-        );
-      } catch (err) {
-        showStatusModal(
-          'Не удалось отправить заказ',
-          `Проверьте подключение к интернету или адрес скрипта. Подробности: ${err.message}`,
-          false
-        );
+      } catch (e) {
+        // Сохраняем заказ локально даже при нестабильной сети
       } finally {
         submitBtn.disabled = false;
-        submitBtn.textContent = 'Отправить заказ в «The Стекляшка»';
+        submitBtn.textContent = 'Оформить заказ';
       }
-    }
 
-    function getOrderStatusMeta(statusText) {
-      const clean = String(statusText || 'Новый').trim();
-      const found = ORDER_STATUS_FLOW.find(s => s.key.toLowerCase() === clean.toLowerCase());
-      if (found) return found;
-      return {
-        key: clean,
-        label: clean,
-        step: 1,
-        badgeClass: 'bg-slate-100 text-slate-800'
+      // Начисление / списание штампов карты гостя
+      const drinksCount = state.cart
+        .filter(c => isDrinkForStamp(c.category))
+        .reduce((sum, c) => sum + c.qty, 0);
+
+      if (useLoyalty) {
+        state.stamps = Math.max(0, state.stamps - 5) + Math.max(0, drinksCount - 1);
+      } else {
+        state.stamps += drinksCount;
+      }
+      localStorage.setItem(STORAGE_KEYS.STAMPS, String(state.stamps));
+      updateLoyaltyUi();
+
+      // Сохранение в историю заказов
+      const newOrderRecord = {
+        order_id: createdOrderId,
+        created_at: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
+        order_type: state.selectedOrderType,
+        address_or_table: payload.address_or_table,
+        items_summary: payload.items_summary,
+        total_price: finalTotal,
+        status: 'Новый',
       };
+      state.orders.unshift(newOrderRecord);
+      saveJson(STORAGE_KEYS.ORDERS, state.orders);
+
+      // Очистка корзины
+      state.cart = [];
+      state.appliedPromo = null;
+      document.getElementById('promoCodeInput').value = '';
+      document.getElementById('promoStatusText').classList.add('hidden');
+      saveJson(STORAGE_KEYS.CART, state.cart);
+
+      updateCartUi();
+      updateMyOrdersUi();
+      closeCartModal();
+      showToast(`Заказ ${createdOrderId} принят!`, 'success');
+      openMyOrdersModal();
     }
 
-    function isFinalOrderStatus(statusText) {
-      const s = String(statusText || '').trim().toLowerCase();
+    /**
+     * Раздел «Мои заказы» и синхронизация статусов с Google Таблицей.
+     */
+    function isFinalOrderStatus(status) {
+      const s = String(status || '').trim().toLowerCase();
       return s === 'выполнен' || s === 'отменён' || s === 'отменен';
     }
 
     function updateMyOrdersUi() {
-      const activeBadge = document.getElementById('activeOrdersBadge');
       const activeCount = state.orders.filter(o => !isFinalOrderStatus(o.status)).length;
-      if (activeBadge) {
-        if (activeCount > 0) {
-          activeBadge.textContent = String(activeCount);
-          activeBadge.classList.remove('hidden');
-        } else {
-          activeBadge.classList.add('hidden');
-        }
+      const badge = document.getElementById('activeOrdersBadge');
+      if (activeCount > 0) {
+        badge.textContent = String(activeCount);
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
       }
 
       const container = document.getElementById('myOrdersListContainer');
-      if (!container) return;
-
-      if (!state.orders || state.orders.length === 0) {
+      if (state.orders.length === 0) {
         container.innerHTML = `
-          <div class="rounded-2xl bg-slate-50 border border-slate-200/80 p-8 text-center space-y-2">
-            <p class="text-base font-bold text-slate-800">У вас пока нет заказов</p>
-            <p class="text-xs sm:text-sm text-slate-500">Оформите первый заказ из меню — здесь появится его живой статус приготовления и доставки.</p>
+          <div class="rounded-2xl bg-stone-50 border border-stone-200 p-8 text-center space-y-1.5">
+            <p class="text-sm font-bold text-slate-800">У вас пока нет заказов</p>
+            <p class="text-xs text-slate-500">Здесь появится статус приготовления и история ваших заказов.</p>
           </div>
         `;
         return;
@@ -1538,120 +1703,140 @@
 
       container.innerHTML = '';
       state.orders.forEach(order => {
-        const meta = getOrderStatusMeta(order.status);
-        const isCancelled = meta.step === 0;
-        const progressSteps = [
-          { num: 1, title: 'Принят' },
-          { num: 2, title: 'На кухне' },
-          { num: 3, title: 'Готов' },
-          { num: 4, title: order.order_type === 'Доставка' ? 'Уже едет' : 'Выдача' },
-          { num: 5, title: 'Выполнен' }
-        ];
+        const currentStatus = String(order.status || 'Новый').trim();
+        const isCancelled = currentStatus.toLowerCase().includes('отмен');
+        const stepIdx = ORDER_STATUS_STEPS.findIndex(s => s.toLowerCase() === currentStatus.toLowerCase());
 
-        const progressHtml = isCancelled
-          ? '<div class="text-xs font-medium text-rose-700 bg-rose-50 rounded-xl px-3 py-2">Заказ отменён администратором.</div>'
-          : `
-            <div class="grid grid-cols-5 gap-1 pt-1">
-              ${progressSteps.map(st => {
-                const done = meta.step >= st.num;
-                return `
-                  <div class="space-y-1">
-                    <div class="h-1.5 rounded-full ${done ? 'bg-pine' : 'bg-slate-200'}"></div>
-                    <div class="text-[10px] leading-tight text-center ${done ? 'text-pine font-semibold' : 'text-slate-400'}">${st.title}</div>
-                  </div>
-                `;
-              }).join('')}
+        let progressHtml = '';
+        if (isCancelled) {
+          progressHtml = `<div class="px-3 py-1.5 rounded-xl bg-rose-50 text-rose-700 text-xs font-bold">Заказ отменён</div>`;
+        } else {
+          const activeStep = stepIdx >= 0 ? stepIdx : 0;
+          const bars = ORDER_STATUS_STEPS.map((stepName, idx) => {
+            const done = idx <= activeStep;
+            return `<div class="h-1.5 flex-1 rounded-full ${done ? 'bg-pine-800' : 'bg-stone-200'}"></div>`;
+          }).join('');
+          progressHtml = `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between text-xs">
+                <span class="font-extrabold text-pine-800">${escapeHtml(currentStatus)}</span>
+                <span class="text-slate-400">${activeStep + 1} из ${ORDER_STATUS_STEPS.length}</span>
+              </div>
+              <div class="flex items-center gap-1.5">${bars}</div>
             </div>
           `;
+        }
 
         const card = document.createElement('div');
-        card.className = 'rounded-2xl border border-slate-200/90 bg-white p-4 space-y-3 shadow-2xs';
+        card.className = 'rounded-2xl border border-stone-200 bg-stone-50/70 p-4 space-y-3';
         card.innerHTML = `
-          <div class="flex items-start justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
             <div>
-              <div class="flex items-center gap-2 flex-wrap">
-                <span class="text-sm font-bold text-slate-900">${escapeHtml(order.order_id)}</span>
-                <span class="text-xs text-slate-400">${escapeHtml(order.created_at || '')}</span>
-              </div>
-              <div class="text-xs text-slate-500 mt-0.5">
-                ${escapeHtml(order.order_type || 'Доставка')} • ${escapeHtml(order.address_or_table || '')}
-              </div>
+              <div class="text-xs font-extrabold text-slate-900">${escapeHtml(order.order_id)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(order.created_at)} • ${escapeHtml(order.order_type)}</div>
             </div>
-            <span class="px-2.5 py-1 rounded-full text-xs font-bold shrink-0 ${meta.badgeClass}">
-              ${escapeHtml(meta.label)}
-            </span>
+            <div class="text-sm font-extrabold text-slate-900">${order.total_price} ₽</div>
           </div>
-
           ${progressHtml}
-
-          <p class="text-xs sm:text-sm text-slate-700 bg-slate-50 rounded-xl p-2.5 leading-relaxed">
-            ${escapeHtml(order.items_summary || '')}
+          <p class="text-xs text-slate-600 leading-relaxed border-t border-stone-200/70 pt-2">
+            ${escapeHtml(order.items_summary)}
           </p>
-
-          <div class="flex items-center justify-between text-xs pt-1 border-t border-slate-100">
-            <span class="text-slate-500">${escapeHtml(order.payment_method || '')}</span>
-            <span class="text-sm font-bold text-slate-900">${formatRub(order.total_price)}</span>
-          </div>
         `;
         container.appendChild(card);
       });
     }
 
     async function refreshMyOrdersStatuses(silent = false) {
-      if (!APP_CONFIG.GAS_WEB_APP_URL || state.orders.length === 0) {
-        updateMyOrdersUi();
-        return;
-      }
-
-      const btn = document.getElementById('refreshOrdersStatusBtn');
-      if (btn && !silent) {
-        btn.textContent = 'Проверяем...';
-        btn.disabled = true;
-      }
+      if (state.orders.length === 0 || !APP_CONFIG.GAS_WEB_APP_URL) return;
+      const ids = state.orders.map(o => o.order_id).filter(Boolean).join(',');
+      if (!ids) return;
 
       try {
-        const ids = state.orders.map(o => o.order_id).filter(Boolean).join(',');
-        const sep = APP_CONFIG.GAS_WEB_APP_URL.includes('?') ? '&' : '?';
-        const url = `${APP_CONFIG.GAS_WEB_APP_URL}${sep}action=orders_status&ids=${encodeURIComponent(ids)}&_ts=${Date.now()}`;
-        const res = await fetch(url, { method: 'GET', cache: 'reload' });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const url = `${APP_CONFIG.GAS_WEB_APP_URL}?action=orders_status&ids=${encodeURIComponent(ids)}&t=${Date.now()}`;
+        const res = await fetch(url);
         const data = await res.json();
-
-        if (data && data.ok && data.statuses && typeof data.statuses === 'object') {
+        if (data && data.ok && data.statuses) {
           let changed = false;
           state.orders.forEach(order => {
-            const remoteStatus = data.statuses[order.order_id];
-            if (remoteStatus && remoteStatus !== order.status) {
-              order.status = remoteStatus;
+            const freshStatus = data.statuses[order.order_id];
+            if (freshStatus && freshStatus !== order.status) {
+              order.status = freshStatus;
               changed = true;
             }
           });
           if (changed) {
             saveJson(STORAGE_KEYS.ORDERS, state.orders);
+            updateMyOrdersUi();
+            if (!silent) showToast('Статус заказа обновлён', 'success');
+          } else if (!silent) {
+            showToast('Статусы актуальны');
           }
-          updateMyOrdersUi();
         }
-      } catch (err) {
-        if (!silent) {
-          showInfoBanner('Не удалось обновить статусы заказов из таблицы.', 'warn');
-        }
-      } finally {
-        if (btn && !silent) {
-          btn.textContent = 'Обновить статус';
-          btn.disabled = false;
-        }
+      } catch (e) {
+        if (!silent) showToast('Не удалось обновить статус', 'error');
       }
     }
 
-    function setupPwaInstall() {
-      const installBtn = document.getElementById('installPwaBtn');
-      if (!installBtn) return;
+    function openMyOrdersModal() {
+      updateMyOrdersUi();
+      document.getElementById('myOrdersModal').classList.remove('hidden');
+      refreshMyOrdersStatuses(true);
+    }
 
+    function closeMyOrdersModal() {
+      document.getElementById('myOrdersModal').classList.add('hidden');
+    }
+
+    /**
+     * Карта гостя (штампы).
+     */
+    function updateLoyaltyUi() {
+      const displayCount = Math.min(state.stamps, 6);
+      document.getElementById('headerStampCount').textContent = `${displayCount}/6`;
+      document.getElementById('loyaltyModalCounter').textContent = `${displayCount} из 6`;
+
+      const grid = document.getElementById('loyaltyStampsGrid');
+      grid.innerHTML = '';
+      for (let i = 1; i <= 6; i++) {
+        const isGiftCell = i === 6;
+        const isFilled = state.stamps >= i;
+        const cell = document.createElement('div');
+        cell.className = isFilled
+          ? 'rounded-2xl bg-pine-800 text-white p-3 text-center flex flex-col items-center justify-center gap-1 shadow-xs'
+          : isGiftCell
+            ? 'rounded-2xl bg-amber-50 border-2 border-dashed border-amber-400 text-amber-900 p-3 text-center flex flex-col items-center justify-center gap-1'
+            : 'rounded-2xl bg-stone-100 border border-stone-200 text-slate-400 p-3 text-center flex flex-col items-center justify-center gap-1';
+
+        cell.innerHTML = isGiftCell
+          ? `<span class="text-lg">☕</span><span class="text-[11px] font-extrabold leading-tight">За наш счёт</span>`
+          : `<span class="text-base font-extrabold">${isFilled ? '✓' : i}</span><span class="text-[10px]">${isFilled ? 'Получен' : 'Штамп'}</span>`;
+        grid.appendChild(cell);
+      }
+    }
+
+    function openLoyaltyModal() {
+      updateLoyaltyUi();
+      document.getElementById('loyaltyModal').classList.remove('hidden');
+    }
+
+    function closeLoyaltyModal() {
+      document.getElementById('loyaltyModal').classList.add('hidden');
+    }
+
+    /**
+     * Установка PWA на главный экран.
+     */
+    function setupPwaInstall() {
+      const installBtn = document.getElementById('installAppBtn');
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+
       if (isStandalone) {
         installBtn.classList.add('hidden');
         return;
       }
+
+      installBtn.classList.remove('hidden');
+      installBtn.classList.add('inline-flex');
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
@@ -1661,142 +1846,153 @@
       installBtn.addEventListener('click', async () => {
         if (state.deferredInstallPrompt) {
           state.deferredInstallPrompt.prompt();
-          await state.deferredInstallPrompt.userChoice;
+          const choice = await state.deferredInstallPrompt.userChoice;
+          if (choice && choice.outcome === 'accepted') {
+            installBtn.classList.add('hidden');
+          }
           state.deferredInstallPrompt = null;
           return;
         }
 
         const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const bodyEl = document.getElementById('installHelpBody');
         if (isIos) {
-          showStatusModal(
-            'Добавить на экран «Домой»',
-            'Нажмите кнопку «Поделиться» в нижней панели Safari и выберите «На экран «Домой»», чтобы запускать меню «The Стекляшки» в одно касание.',
-            true
-          );
+          bodyEl.innerHTML = `
+            <p>1. Нажмите кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх) на нижней панели Safari.</p>
+            <p>2. Пролистайте список вниз и выберите <strong>«На экран «Домой»»</strong>.</p>
+            <p>3. Нажмите <strong>«Добавить»</strong> в правом верхнем углу.</p>
+          `;
         } else {
-          showStatusModal(
-            'Установка приложения',
-            'Откройте меню браузера (⋮) и выберите «Установить приложение» или «Добавить на главный экран».',
-            true
-          );
+          bodyEl.innerHTML = `
+            <p>1. Откройте меню браузера (три точки <strong>⋮</strong> в правом верхнем углу).</p>
+            <p>2. Выберите пункт <strong>«Установить приложение»</strong> или <strong>«Добавить на главный экран»</strong>.</p>
+          `;
         }
+        document.getElementById('installHelpModal').classList.remove('hidden');
       });
     }
 
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    /**
+     * Привязка всех обработчиков событий.
+     */
     function bindEvents() {
-      document.querySelectorAll('.order-type-btn').forEach(btn => {
-        btn.addEventListener('click', () => setOrderType(btn.dataset.orderType));
+      // Переключатель способа получения
+      document.querySelectorAll('.order-type-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.selectedOrderType = tab.dataset.orderType;
+          document.querySelectorAll('.order-type-tab').forEach(t => {
+            const active = t.dataset.orderType === state.selectedOrderType;
+            t.className = active
+              ? 'order-type-tab flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white text-pine-900 shadow-xs'
+              : 'order-type-tab flex items-center justify-center gap-1.5 py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900';
+          });
+          updateOrderTypeFormFields();
+        });
       });
 
+      // Поиск
       document.getElementById('searchInput').addEventListener('input', (e) => {
         state.searchQuery = e.target.value;
-        renderMenuGrid();
+        renderMenu();
       });
 
-      document.getElementById('resetFiltersBtn').addEventListener('click', () => {
-        state.selectedCategory = 'Все';
+      document.getElementById('resetSearchBtn').addEventListener('click', () => {
         state.searchQuery = '';
+        state.selectedCategory = 'Все';
         document.getElementById('searchInput').value = '';
-        renderCategoryChips();
-        renderMenuGrid();
+        renderCategories();
+        renderMenu();
       });
 
       document.getElementById('refreshMenuBtn').addEventListener('click', () => loadAppData(true));
-      document.getElementById('applyQuickPromoBtn').addEventListener('click', () => {
-        document.getElementById('promoInput').value = 'SOTI10';
-        applyPromoCode('SOTI10');
-        document.getElementById('cartModal').classList.remove('hidden');
-      });
 
       // Модальное окно блюда
-      document.getElementById('closeDishModalBtn').addEventListener('click', () => {
-        document.getElementById('dishModal').classList.add('hidden');
+      document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
+      document.getElementById('itemModal').addEventListener('click', (e) => {
+        if (e.target.id === 'itemModal') closeItemModal();
       });
-      document.getElementById('modalQtyMinus').addEventListener('click', () => {
-        if (state.modalQty > 1) {
-          state.modalQty -= 1;
-          updateDishModalPrice();
+      document.getElementById('itemQtyMinusBtn').addEventListener('click', () => {
+        if (state.activeItemQty > 1) {
+          state.activeItemQty--;
+          updateItemModalTotal();
         }
       });
-      document.getElementById('modalQtyPlus').addEventListener('click', () => {
-        state.modalQty += 1;
-        updateDishModalPrice();
+      document.getElementById('itemQtyPlusBtn').addEventListener('click', () => {
+        state.activeItemQty++;
+        updateItemModalTotal();
       });
-      document.getElementById('addDishToCartBtn').addEventListener('click', () => {
-        if (!state.activeDish) return;
-        addToCart({
-          dishId: state.activeDish.id,
-          title: state.activeDish.title,
-          category: state.activeDish.category,
-          basePrice: state.activeDish.price,
-          modifiers: [...state.modalSelectedModifiers],
-          qty: state.modalQty
+      document.getElementById('confirmAddItemBtn').addEventListener('click', () => {
+        const item = state.activeItemModal;
+        if (!item) return;
+        const modifiers = parseModifiers(item.modifiers_json);
+        const chosen = [];
+        state.activeItemSelectedMods.forEach(idx => {
+          if (modifiers[idx]) chosen.push(modifiers[idx]);
         });
-        document.getElementById('dishModal').classList.add('hidden');
+        addToCart(item, state.activeItemQty, chosen);
+        showToast(`Добавлено: ${item.title}`, 'success');
+        closeItemModal();
       });
 
-      // Корзина
-      document.getElementById('openCartBtn').addEventListener('click', () => {
-        updateCartUi();
-        document.getElementById('cartModal').classList.remove('hidden');
-      });
-      document.getElementById('closeCartModalBtn').addEventListener('click', () => {
-        document.getElementById('cartModal').classList.add('hidden');
+      // Модальное окно корзины
+      document.getElementById('openCartBarBtn').addEventListener('click', openCartModal);
+      document.getElementById('closeCartModalBtn').addEventListener('click', closeCartModal);
+      document.getElementById('cartModal').addEventListener('click', (e) => {
+        if (e.target.id === 'cartModal') closeCartModal();
       });
       document.getElementById('applyPromoBtn').addEventListener('click', () => {
-        applyPromoCode(document.getElementById('promoInput').value);
+        applyPromoCode(document.getElementById('promoCodeInput').value);
       });
+      document.getElementById('useLoyaltyRewardCheckbox').addEventListener('change', updateCartUi);
       document.getElementById('submitOrderBtn').addEventListener('click', submitOrder);
 
-      // Карта гостя
-      document.getElementById('openLoyaltyBtn').addEventListener('click', () => {
-        updateLoyaltyUi();
-        document.getElementById('loyaltyModal').classList.remove('hidden');
-      });
-      document.getElementById('closeLoyaltyModalBtn').addEventListener('click', () => {
-        document.getElementById('loyaltyModal').classList.add('hidden');
-      });
-
-      // Модальное окно статуса
-      document.getElementById('closeStatusModalBtn').addEventListener('click', () => {
-        document.getElementById('statusModal').classList.add('hidden');
-      });
-
       // Мои заказы
-      document.getElementById('openMyOrdersBtn').addEventListener('click', () => {
-        updateMyOrdersUi();
-        document.getElementById('myOrdersModal').classList.remove('hidden');
-        refreshMyOrdersStatuses(false);
+      document.getElementById('openMyOrdersBtn').addEventListener('click', openMyOrdersModal);
+      document.getElementById('closeMyOrdersModalBtn').addEventListener('click', closeMyOrdersModal);
+      document.getElementById('myOrdersModal').addEventListener('click', (e) => {
+        if (e.target.id === 'myOrdersModal') closeMyOrdersModal();
       });
-      document.getElementById('closeMyOrdersModalBtn').addEventListener('click', () => {
-        document.getElementById('myOrdersModal').classList.add('hidden');
-      });
-      document.getElementById('refreshOrdersStatusBtn').addEventListener('click', () => {
-        refreshMyOrdersStatuses(false);
+      document.getElementById('refreshOrdersStatusBtn').addEventListener('click', () => refreshMyOrdersStatuses(false));
+
+      // Карта гостя
+      document.getElementById('openLoyaltyBtn').addEventListener('click', openLoyaltyModal);
+      document.getElementById('closeLoyaltyModalBtn').addEventListener('click', closeLoyaltyModal);
+      document.getElementById('loyaltyModal').addEventListener('click', (e) => {
+        if (e.target.id === 'loyaltyModal') closeLoyaltyModal();
       });
 
-      // Закрытие любых модальных окон по клику на затемнённый фон (оверлей) и по клавише Escape
-      ['dishModal', 'cartModal', 'loyaltyModal', 'statusModal', 'myOrdersModal'].forEach(modalId => {
-        const modalEl = document.getElementById(modalId);
-        if (!modalEl) return;
-        modalEl.addEventListener('click', (e) => {
-          if (e.target === modalEl) {
-            modalEl.classList.add('hidden');
-          }
-        });
+      // Подсказка установки
+      document.getElementById('closeInstallHelpBtn').addEventListener('click', () => {
+        document.getElementById('installHelpModal').classList.add('hidden');
       });
-
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') {
-          ['dishModal', 'cartModal', 'loyaltyModal', 'statusModal', 'myOrdersModal'].forEach(modalId => {
-            const modalEl = document.getElementById(modalId);
-            if (modalEl) modalEl.classList.add('hidden');
-          });
+      document.getElementById('installHelpModal').addEventListener('click', (e) => {
+        if (e.target.id === 'installHelpModal') {
+          document.getElementById('installHelpModal').classList.add('hidden');
         }
       });
 
-      // Фоновая синхронизация статусов активных заказов каждые 25 секунд
+      // Закрытие всех модальных окон по Escape
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          closeItemModal();
+          closeCartModal();
+          closeMyOrdersModal();
+          closeLoyaltyModal();
+          document.getElementById('installHelpModal').classList.add('hidden');
+        }
+      });
+
+      // Фоновая синхронизация статусов активных заказов и режима работы кафе
       state.ordersPollTimer = setInterval(() => {
+        updateKitchenStatusIndicator();
         const hasActive = state.orders.some(o => !isFinalOrderStatus(o.status));
         if (hasActive && !document.hidden) {
           refreshMyOrdersStatuses(true);
@@ -1812,6 +2008,7 @@
         if (savedCustomer.addressOrTable) document.getElementById('addressOrTableInput').value = savedCustomer.addressOrTable;
       }
 
+      updateKitchenStatusIndicator();
       setupPwaInstall();
       bindEvents();
       updateMyOrdersUi();

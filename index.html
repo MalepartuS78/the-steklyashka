@@ -67,27 +67,27 @@
   <!-- Верхняя шапка приложения в стиле современных фудтех-сервисов -->
   <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80">
     <div class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-2.5 pb-2.5 space-y-2">
-      <!-- Уровень 1: Бренд-знак с названием слева и компактный блок действий справа -->
-      <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-pine text-amber-200 flex items-center justify-center shrink-0 shadow-xs" aria-hidden="true">
-            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Уровень 1: Бренд-знак с полным названием слева и компактный блок действий справа -->
+      <div class="flex items-center justify-between gap-1.5">
+        <div class="flex items-center gap-2 shrink-0">
+          <div class="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-pine text-amber-200 flex items-center justify-center shrink-0 shadow-xs" aria-hidden="true">
+            <svg class="w-4 h-4 sm:w-5 sm:h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
               <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
               <line x1="12" y1="4.5" x2="12" y2="19.5" />
               <line x1="3.5" y1="12" x2="20.5" y2="12" />
             </svg>
           </div>
-          <span id="cafeNameEl" class="text-[17px] sm:text-xl font-bold text-pine tracking-tight truncate">The Стекляшка</span>
+          <span id="cafeNameEl" class="text-[15px] sm:text-xl font-bold text-pine tracking-tight whitespace-nowrap">The Стекляшка</span>
         </div>
 
-        <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+        <div class="flex items-center gap-1 sm:gap-1.5 shrink-0 ml-auto">
           <button
             id="installPwaBtn"
             type="button"
             title="Добавить приложение на экран"
-            class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-2xs whitespace-nowrap"
+            class="inline-flex items-center justify-center gap-1 w-8 h-8 sm:w-auto sm:h-auto sm:px-2.5 sm:py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-2xs whitespace-nowrap"
           >
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M12 3v12" />
               <path d="m7 10 5 5 5-5" />
               <path d="M5 21h14" />
@@ -98,7 +98,7 @@
           <button
             id="openMyOrdersBtn"
             type="button"
-            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-800 border border-slate-200/90 hover:bg-slate-50 transition shadow-2xs whitespace-nowrap"
+            class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-white text-slate-800 border border-slate-200/90 hover:bg-slate-50 transition shadow-2xs whitespace-nowrap"
           >
             <svg class="w-3.5 h-3.5 text-pine shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
@@ -114,7 +114,7 @@
             id="openLoyaltyBtn"
             type="button"
             aria-label="Карта гостя"
-            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-200/90 hover:bg-amber-100 transition whitespace-nowrap"
+            class="inline-flex items-center justify-center gap-1 sm:gap-1.5 px-2 sm:px-3 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-200/90 hover:bg-amber-100 transition whitespace-nowrap"
           >
             <svg class="w-3.5 h-3.5 text-amberWarm shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
@@ -124,31 +124,31 @@
               <line x1="14" y1="2" x2="14" y2="4" />
             </svg>
             <span class="hidden sm:inline">Карта гостя</span>
-            <span id="stampCountBadge" class="px-1.5 py-0.5 rounded-full bg-amberWarm text-white text-[11px] font-bold leading-none">0/6</span>
+            <span id="stampCountBadge" class="px-1.5 py-0.5 rounded-full bg-amberWarm text-white text-[10px] sm:text-[11px] font-bold leading-none">0/6</span>
           </button>
         </div>
       </div>
 
-      <!-- Уровень 2: Компактная строка статуса кухни и адреса -->
-      <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
-        <span class="inline-flex items-center gap-1.5 font-medium text-emerald-800 shrink-0">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          <span id="kitchenStatusBadge">Принимаем заказы</span>
-        </span>
-
+      <!-- Уровень 2: Полный адрес в 2ГИС и статус приёма заказов без обрезки -->
+      <div class="flex flex-wrap items-center justify-between gap-x-2.5 gap-y-1 text-[11px] sm:text-xs">
         <a
           id="headerGisLink"
           href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
           target="_blank"
           rel="noopener noreferrer"
-          class="inline-flex items-center gap-1 text-slate-500 hover:text-pine transition min-w-0 truncate"
+          class="inline-flex items-center gap-1 text-slate-600 hover:text-pine transition"
         >
           <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
             <circle cx="12" cy="10" r="3" />
           </svg>
-          <span id="cafeAddressEl" class="truncate">посёлок Соты, ул. Чемпионов, 13/1</span>
+          <span id="cafeAddressEl">посёлок Соты, ул. Чемпионов, 13/1</span>
         </a>
+
+        <span class="inline-flex items-center gap-1.5 font-medium text-emerald-800 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="kitchenStatusBadge">Принимаем заказы</span>
+        </span>
       </div>
 
       <!-- Уровень 3: Однострочный сегментный переключатель способа получения -->
@@ -366,9 +366,9 @@
         <!-- Промокод -->
         <div class="space-y-1.5">
           <label for="promoInput" class="text-xs font-semibold text-slate-700">Промокод</label>
-          <div class="flex gap-2">
-            <input id="promoInput" type="text" placeholder="Например, SOTI10" class="flex-1 rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-pine" />
-            <button id="applyPromoBtn" type="button" class="rounded-xl bg-slate-900 text-white px-4 py-2.5 text-xs font-semibold hover:bg-slate-800 transition">
+          <div class="flex items-center gap-2">
+            <input id="promoInput" type="text" placeholder="Например, SOTI10" class="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 sm:px-3.5 py-2.5 text-sm uppercase focus:outline-none focus:border-pine" />
+            <button id="applyPromoBtn" type="button" class="shrink-0 rounded-xl bg-slate-900 text-white px-3.5 sm:px-4 py-2.5 text-xs font-semibold hover:bg-slate-800 transition">
               Применить
             </button>
           </div>
@@ -509,7 +509,7 @@
 
   <script>
     const APP_CONFIG = {
-      // Вставь сюда URL развёрнутого веб-приложения Google Apps Script (https://script.google.com/macros/s/.../exec)
+      // URL развёрнутого веб-приложения Google Apps Script кафе «The Стекляшка»
       GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbziarbGT9MDqUwP6ON9dxieAisAygkaRZ6AI_3iCbnvw4-AHhzJwcVbE96-_dde4-ZAVA/exec',
       CACHE_TTL_MS: 5 * 60 * 1000,
       DEFAULT_CAFE_NAME: 'The Стекляшка',

@@ -314,7 +314,7 @@
         <input
           id="searchInput"
           type="search"
-          placeholder="Найти пиццу, сырники, вафли или облепиховый чай..."
+          placeholder="Найти что-нибудь по настроению..."
           class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white/90 border border-stone-200/90 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none focus:border-pine-700 focus:ring-2 focus:ring-pine-700/15 transition"
         />
       </div>
@@ -350,16 +350,32 @@
           посёлок Соты, ул. Чемпионов, 13/1 • 10:00–22:00 (завтраки 10:00–13:00)
         </div>
       </div>
-      <a
-        id="footerGisLink"
-        href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200/80 text-slate-800 text-xs font-bold transition shrink-0"
-      >
-        <span>Открыть в 2ГИС</span>
-        <span>→</span>
-      </a>
+      <div class="flex items-center gap-2 shrink-0">
+        <button
+          id="shareAppBtn"
+          type="button"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-pine-50 hover:bg-pine-100 text-pine-900 border border-pine-800/15 text-xs font-bold transition"
+        >
+          <svg class="w-3.5 h-3.5 text-pine-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="18" cy="5" r="3"></circle>
+            <circle cx="6" cy="12" r="3"></circle>
+            <circle cx="18" cy="19" r="3"></circle>
+            <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"></line>
+            <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"></line>
+          </svg>
+          <span>Поделиться</span>
+        </button>
+        <a
+          id="footerGisLink"
+          href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-2xl bg-stone-100 hover:bg-stone-200/80 text-slate-800 text-xs font-bold transition"
+        >
+          <span>Открыть в 2ГИС</span>
+          <span>→</span>
+        </a>
+      </div>
     </footer>
   </main>
 
@@ -698,6 +714,7 @@
      */
     const APP_CONFIG = {
       GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbziarbGT9MDqUwP6ON9dxieAisAygkaRZ6AI_3iCbnvw4-AHhzJwcVbE96-_dde4-ZAVA/exec',
+      SHARE_URL: 'https://malepartus78.github.io/the-steklyashka/',
       DEFAULT_CAFE_NAME: 'The Стекляшка',
       DEFAULT_ADDRESS: 'посёлок Соты, ул. Чемпионов, 13/1',
       DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541',
@@ -2204,19 +2221,20 @@
     function setupPwaInstall() {
       const installBtn = document.getElementById('installAppBtn');
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
-
-      if (isStandalone) {
-        installBtn.classList.add('hidden');
-        return;
-      }
-
-      installBtn.classList.remove('hidden');
-      installBtn.classList.add('inline-flex');
+      if (isStandalone || !installBtn) return;
 
       window.addEventListener('beforeinstallprompt', (e) => {
         e.preventDefault();
         state.deferredInstallPrompt = e;
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
       });
+
+      const isIos = /iphone|ipad|ipod/i.test(window.navigator.userAgent);
+      if (isIos) {
+        installBtn.classList.remove('hidden');
+        installBtn.classList.add('inline-flex');
+      }
 
       installBtn.addEventListener('click', async () => {
         if (state.deferredInstallPrompt) {
@@ -2229,22 +2247,57 @@
           return;
         }
 
-        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
-        const bodyEl = document.getElementById('installHelpBody');
-        if (isIos) {
-          bodyEl.innerHTML = `
-            <p>1. Нажмите кнопку <strong>«Поделиться»</strong> (квадрат со стрелкой вверх) на нижней панели Safari.</p>
-            <p>2. Пролистайте список вниз и выберите <strong>«На экран «Домой»»</strong>.</p>
-            <p>3. Нажмите <strong>«Добавить»</strong> в правом верхнем углу.</p>
-          `;
-        } else {
-          bodyEl.innerHTML = `
-            <p>1. Откройте меню браузера (три точки <strong>⋮</strong> в правом верхнем углу).</p>
-            <p>2. Выберите пункт <strong>«Установить приложение»</strong> или <strong>«Добавить на главный экран»</strong>.</p>
-          `;
+        const helpBody = document.getElementById('installHelpBody');
+        if (helpBody) {
+          helpBody.innerHTML = isIos
+            ? `<p>1. Нажмите кнопку <strong>«Поделиться»</strong> в нижней панели Safari.</p><p>2. Выберите пункт <strong>«На экран „Домой“»</strong> и нажмите «Добавить».</p>`
+            : `<p>Откройте меню браузера (⋮) и выберите <strong>«Установить приложение»</strong> или <strong>«Добавить на главный экран»</strong>.</p>`;
         }
-        document.getElementById('installHelpModal').classList.remove('hidden');
+        document.getElementById('installHelpModal')?.classList.remove('hidden');
       });
+    }
+
+    function copyTextFallback(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.setAttribute('readonly', '');
+      textarea.style.position = 'fixed';
+      textarea.style.left = '-9999px';
+      document.body.appendChild(textarea);
+      textarea.select();
+      let ok = false;
+      try {
+        ok = document.execCommand('copy');
+      } catch (e) {
+        ok = false;
+      }
+      document.body.removeChild(textarea);
+      return ok;
+    }
+
+    async function handleShareApp() {
+      const shareUrl = APP_CONFIG.SHARE_URL;
+      const cafeName = state.settings.cafe_name || APP_CONFIG.DEFAULT_CAFE_NAME;
+      const shareData = {
+        title: `${cafeName} — меню и доставка`,
+        text: `Заглядывай в меню «${cafeName}» (посёлок Соты) — пицца, вафли и авторский чай:`,
+        url: shareUrl,
+      };
+
+      if (navigator.share) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+        }
+      }
+
+      if (copyTextFallback(shareUrl)) {
+        showToast('Ссылка скопирована в буфер обмена', 'success');
+      } else {
+        showToast(shareUrl, 'info');
+      }
     }
 
     function escapeHtml(str) {
@@ -2288,6 +2341,7 @@
       });
 
       document.getElementById('refreshMenuBtn').addEventListener('click', () => loadAppData(true));
+      document.getElementById('shareAppBtn').addEventListener('click', handleShareApp);
 
       document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
       document.getElementById('itemModal').addEventListener('click', (e) => {

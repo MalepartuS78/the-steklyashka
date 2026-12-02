@@ -319,8 +319,8 @@
         />
       </div>
 
-      <!-- Горизонтальная лента категорий -->
-      <div id="categoryTabsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1"></div>
+      <!-- Горизонтальная лента категорий (поддерживает свайп на мобильном, колёсико и drag-to-scroll на ПК) -->
+      <div id="categoryTabsContainer" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1 cursor-grab select-none"></div>
     </section>
 
     <!-- Сетка меню в формате компактных карточек бистро -->
@@ -2284,6 +2284,71 @@
     }
 
     /**
+     * Добавляет удобную горизонтальную прокрутку колёсиком мыши и перетаскиванием (drag-to-scroll)
+     * для десктопных браузеров на горизонтальных лентах.
+     */
+    function enableDesktopHorizontalScroll(container) {
+      if (!container || container.dataset.desktopScrollBound === 'true') return;
+      container.dataset.desktopScrollBound = 'true';
+
+      // Прокрутка колесом мыши (вертикальное колесо двигает ленту по горизонтали)
+      container.addEventListener('wheel', (e) => {
+        if (container.scrollWidth <= container.clientWidth) return;
+        const delta = Math.abs(e.deltaY) > Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+        if (delta !== 0) {
+          container.scrollLeft += delta;
+          e.preventDefault();
+        }
+      }, { passive: false });
+
+      // Перетаскивание мышью без ложного срабатывания клика по кнопке категории
+      let isDragging = false;
+      let startX = 0;
+      let startScrollLeft = 0;
+      let movedDuringDrag = false;
+
+      container.addEventListener('mousedown', (e) => {
+        if (e.button !== 0) return;
+        isDragging = true;
+        movedDuringDrag = false;
+        startX = e.pageX - container.offsetLeft;
+        startScrollLeft = container.scrollLeft;
+        container.classList.add('cursor-grabbing');
+        container.classList.remove('cursor-grab');
+      });
+
+      window.addEventListener('mouseup', () => {
+        if (!isDragging) return;
+        isDragging = false;
+        container.classList.remove('cursor-grabbing');
+        container.classList.add('cursor-grab');
+        setTimeout(() => {
+          movedDuringDrag = false;
+        }, 0);
+      });
+
+      container.addEventListener('mousemove', (e) => {
+        if (!isDragging) return;
+        const x = e.pageX - container.offsetLeft;
+        const walk = x - startX;
+        if (Math.abs(walk) > 4) {
+          movedDuringDrag = true;
+        }
+        if (movedDuringDrag) {
+          e.preventDefault();
+          container.scrollLeft = startScrollLeft - walk * 1.2;
+        }
+      });
+
+      container.addEventListener('click', (e) => {
+        if (movedDuringDrag) {
+          e.preventDefault();
+          e.stopPropagation();
+        }
+      }, true);
+    }
+
+    /**
      * Форматирует вес/объём для витрины: для весовых блюд (в граммах) добавляет знак примерного равенства «≈».
      */
     function formatWeightDisplay(rawWeight) {
@@ -2434,6 +2499,8 @@
 
       updateKitchenStatusIndicator();
       setupPwaInstall();
+      enableDesktopHorizontalScroll(document.getElementById('categoryTabsContainer'));
+      enableDesktopHorizontalScroll(document.getElementById('featuredShelfList'));
       bindEvents();
       updateMyOrdersUi();
       loadAppData(false);

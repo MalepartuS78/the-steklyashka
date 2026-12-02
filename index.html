@@ -720,6 +720,7 @@
       DEFAULT_PHONE: '+79514585960',
       DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541',
       CACHE_TTL_MS: 3 * 60 * 1000,
+      MENU_POLL_MS: 3.5 * 60 * 1000,
     };
 
     const STORAGE_KEYS = {
@@ -917,6 +918,8 @@
       activeItemSelectedMods: new Set(),
       deferredInstallPrompt: null,
       ordersPollTimer: null,
+      menuPollTimer: null,
+      isMenuSyncing: false,
     };
 
     function parsePrice(val) {
@@ -1071,6 +1074,8 @@
       }
 
       if (!APP_CONFIG.GAS_WEB_APP_URL) return;
+      if (state.isMenuSyncing) return;
+      state.isMenuSyncing = true;
 
       try {
         const res = await fetch(`${APP_CONFIG.GAS_WEB_APP_URL}?t=${Date.now()}`);
@@ -1087,6 +1092,8 @@
         if (forceRefresh) {
           showToast('Не удалось обновить меню, показана сохранённая версия', 'error');
         }
+      } finally {
+        state.isMenuSyncing = false;
       }
     }
 
@@ -2444,6 +2451,24 @@
           refreshMyOrdersStatuses(true);
         }
       }, 25000);
+
+      // Тихая фоновая проверка меню, настроек и стоп-листа каждые 3.5 минуты
+      state.menuPollTimer = setInterval(() => {
+        if (!document.hidden) {
+          loadAppData(false);
+        }
+      }, APP_CONFIG.MENU_POLL_MS);
+
+      document.addEventListener('visibilitychange', () => {
+        if (!document.hidden) {
+          updateKitchenStatusIndicator();
+          loadAppData(false);
+          const hasActive = state.orders.some(o => !isFinalOrderStatus(o.status));
+          if (hasActive) {
+            refreshMyOrdersStatuses(true);
+          }
+        }
+      });
     }
 
     document.addEventListener('DOMContentLoaded', () => {

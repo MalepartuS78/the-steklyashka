@@ -1,0 +1,556 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#102a1f" />
+  <title>Заказы смены — The Стекляшка</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+          },
+          colors: {
+            pine: {
+              50: '#f2f7f4',
+              100: '#dfece5',
+              700: '#245540',
+              800: '#1b4332',
+              900: '#102a1f',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #f4f5f3;
+      color: #0f172a;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Уведомления без использования alert() -->
+  <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
+
+  <!-- Верхняя панель смены -->
+  <header class="sticky top-0 z-30 bg-pine-900 text-white border-b border-pine-800 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div class="w-9 h-9 rounded-xl bg-amber-400/15 border border-amber-300/30 text-amber-200 flex items-center justify-center font-extrabold text-sm shrink-0">
+          СМ
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-extrabold tracking-tight truncate">
+            Панель заказов смены • The Стекляшка
+          </h1>
+          <div id="syncStatusText" class="text-[11px] text-pine-100/80">
+            Автоопрос каждые 12 сек • Ожидание синхронизации
+          </div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 flex-wrap">
+        <!-- Включение/выключение звукового сигнала -->
+        <button
+          id="toggleSoundBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs"
+        >
+          <span id="soundIcon">🔔</span>
+          <span id="soundLabel">Звук: ВКЛ</span>
+        </button>
+
+        <!-- Ручное обновление списка заказов -->
+        <button
+          id="manualRefreshBtn"
+          type="button"
+          class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition"
+        >
+          <span>↻ Обновить</span>
+        </button>
+
+        <!-- Ссылка на таблицу -->
+        <a
+          id="openSheetLink"
+          href="https://docs.google.com/spreadsheets/d/1_11L43-HZAVS93nmjsLUNRgXDRYjLLXC1VtK5koGj2s/edit"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-extrabold transition"
+        >
+          <span>Таблица</span>
+          <span>↗</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-4 space-y-4">
+
+    <!-- Баннер разрешения звука (если браузер заблокировал автозвук до первого клика) -->
+    <div id="audioUnlockBanner" class="hidden rounded-2xl bg-amber-50 border border-amber-300 px-4 py-3 flex items-center justify-between gap-3">
+      <div class="text-xs sm:text-sm text-amber-950">
+        <strong>Нажмите «Разрешить звук»</strong>, чтобы при появлении нового заказа звучал сигнал оповещения.
+      </div>
+      <button
+        id="unlockAudioBtn"
+        type="button"
+        class="shrink-0 px-3.5 py-2 rounded-xl bg-amber-700 hover:bg-amber-800 text-white text-xs font-bold transition"
+      >
+        Разрешить звук
+      </button>
+    </div>
+
+    <!-- Карточки сводки по смене -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs">
+        <div class="text-[11px] font-semibold text-slate-500">Новые заказы</div>
+        <div id="kpiNewCount" class="text-2xl font-extrabold text-rose-700 mt-0.5">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs">
+        <div class="text-[11px] font-semibold text-slate-500">В работе / кухня</div>
+        <div id="kpiActiveCount" class="text-2xl font-extrabold text-amber-700 mt-0.5">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs">
+        <div class="text-[11px] font-semibold text-slate-500">Выполнено</div>
+        <div id="kpiDoneCount" class="text-2xl font-extrabold text-emerald-800 mt-0.5">0</div>
+      </div>
+      <div class="bg-white rounded-2xl border border-stone-200 p-3.5 shadow-2xs">
+        <div class="text-[11px] font-semibold text-slate-500">Выручка (без отмен)</div>
+        <div id="kpiRevenueSum" class="text-xl sm:text-2xl font-extrabold text-pine-900 mt-0.5">0 ₽</div>
+      </div>
+    </section>
+
+    <!-- Фильтры по статусам и поиск -->
+    <section class="bg-white rounded-2xl border border-stone-200 p-3 flex flex-col md:flex-row md:items-center justify-between gap-3 shadow-2xs">
+      <div id="statusFilterTabs" class="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
+        <button type="button" data-filter="active" class="filter-tab px-3 py-1.5 rounded-xl bg-pine-800 text-white text-xs font-bold whitespace-nowrap">
+          Активные
+        </button>
+        <button type="button" data-filter="Новый" class="filter-tab px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold whitespace-nowrap">
+          Новые
+        </button>
+        <button type="button" data-filter="На кухне" class="filter-tab px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold whitespace-nowrap">
+          На кухне
+        </button>
+        <button type="button" data-filter="Готов к выдаче" class="filter-tab px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold whitespace-nowrap">
+          Готов к выдаче
+        </button>
+        <button type="button" data-filter="Уже едет к вам" class="filter-tab px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold whitespace-nowrap">
+          В пути
+        </button>
+        <button type="button" data-filter="Выполнен" class="filter-tab px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold whitespace-nowrap">
+          Выполненные
+        </button>
+        <button type="button" data-filter="all" class="filter-tab px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold whitespace-nowrap">
+          Все
+        </button>
+      </div>
+
+      <input
+        id="orderSearchInput"
+        type="search"
+        placeholder="Поиск по номеру, имени, телефону или адресу..."
+        class="w-full md:w-72 px-3.5 py-2 rounded-xl bg-stone-50 border border-stone-200 text-xs sm:text-sm focus:outline-none focus:border-pine-700"
+      />
+    </section>
+
+    <!-- Список карточек заказов -->
+    <section id="ordersGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-3.5"></section>
+
+    <!-- Пустое состояние -->
+    <div id="emptyOrdersBox" class="hidden bg-white rounded-3xl border border-stone-200 p-10 text-center space-y-1.5">
+      <p class="text-base font-bold text-slate-800">Подходящих заказов пока нет</p>
+      <p id="emptyOrdersSubtext" class="text-xs sm:text-sm text-slate-500">
+        Как только гость оформит заказ на витрине, карточка появится здесь и прозвучит сигнал.
+      </p>
+    </div>
+  </main>
+
+  <script>
+    const ADMIN_CONFIG = {
+      GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbziarbGT9MDqUwP6ON9dxieAisAygkaRZ6AI_3iCbnvw4-AHhzJwcVbE96-_dde4-ZAVA/exec',
+      POLL_INTERVAL_MS: 12000,
+    };
+
+    const STATUS_OPTIONS = [
+      'Новый',
+      'На кухне',
+      'Готов к выдаче',
+      'Уже едет к вам',
+      'Выполнен',
+      'Отменён',
+    ];
+
+    const state = {
+      orders: [],
+      activeFilter: 'active',
+      searchQuery: '',
+      soundEnabled: localStorage.getItem('steklyashka_admin_sound') !== 'false',
+      audioCtx: null,
+      knownNewOrderIds: new Set(),
+      hasInitialLoad: false,
+      isPolling: false,
+      updatingOrderIds: new Set(),
+    };
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const cls =
+        type === 'error'
+          ? 'bg-rose-700 text-white'
+          : type === 'success'
+            ? 'bg-emerald-800 text-white'
+            : 'bg-slate-900 text-white';
+      el.className = `${cls} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold text-center transition-all duration-200`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
+    }
+
+    /**
+     * Воспроизводит звуковой сигнал оповещения о новом заказе через Web Audio API.
+     */
+    function playNewOrderChime() {
+      if (!state.soundEnabled) return;
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!state.audioCtx) {
+          state.audioCtx = new AudioContextClass();
+        }
+        if (state.audioCtx.state === 'suspended') {
+          state.audioCtx.resume().catch(() => {});
+        }
+
+        const ctx = state.audioCtx;
+        const now = ctx.currentTime;
+        const notes = [659.25, 880.0, 1046.5];
+
+        notes.forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.14);
+
+          gain.gain.setValueAtTime(0.0001, now + idx * 0.14);
+          gain.gain.exponentialRampToValueAtTime(0.22, now + idx * 0.14 + 0.02);
+          gain.gain.exponentialRampToValueAtTime(0.0001, now + idx * 0.14 + 0.34);
+
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.14);
+          osc.stop(now + idx * 0.14 + 0.36);
+        });
+
+        document.getElementById('audioUnlockBanner')?.classList.add('hidden');
+      } catch (e) {
+        document.getElementById('audioUnlockBanner')?.classList.remove('hidden');
+      }
+    }
+
+    function updateSoundButtonUi() {
+      const btn = document.getElementById('toggleSoundBtn');
+      const icon = document.getElementById('soundIcon');
+      const label = document.getElementById('soundLabel');
+      if (!btn || !icon || !label) return;
+
+      if (state.soundEnabled) {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition shadow-xs';
+        icon.textContent = '🔔';
+        label.textContent = 'Звук: ВКЛ';
+      } else {
+        btn.className = 'inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white/80 text-xs font-bold transition';
+        icon.textContent = '🔕';
+        label.textContent = 'Звук: ВЫКЛ';
+      }
+    }
+
+    function isFinalStatus(status) {
+      const s = String(status || '').trim().toLowerCase();
+      return s === 'выполнен' || s === 'отменён' || s === 'отменен';
+    }
+
+    function getStatusBadgeStyle(status) {
+      const s = String(status || 'Новый').trim();
+      if (s === 'Новый') return 'bg-rose-600 text-white';
+      if (s === 'На кухне') return 'bg-amber-500 text-slate-950';
+      if (s === 'Готов к выдаче') return 'bg-sky-600 text-white';
+      if (s === 'Уже едет к вам') return 'bg-indigo-600 text-white';
+      if (s === 'Выполнен') return 'bg-emerald-700 text-white';
+      return 'bg-stone-300 text-slate-800';
+    }
+
+    function updateSummaryKpis() {
+      const nonCancelled = state.orders.filter(o => String(o.status || '').trim() !== 'Отменён');
+      const newCount = state.orders.filter(o => String(o.status || '').trim() === 'Новый').length;
+      const activeCount = state.orders.filter(o => !isFinalStatus(o.status)).length;
+      const doneCount = state.orders.filter(o => String(o.status || '').trim() === 'Выполнен').length;
+      const revenue = nonCancelled.reduce((sum, o) => sum + (Number(o.total_price) || 0), 0);
+
+      document.getElementById('kpiNewCount').textContent = String(newCount);
+      document.getElementById('kpiActiveCount').textContent = String(activeCount);
+      document.getElementById('kpiDoneCount').textContent = String(doneCount);
+      document.getElementById('kpiRevenueSum').textContent = `${revenue.toLocaleString('ru-RU')} ₽`;
+    }
+
+    function getFilteredOrders() {
+      const q = state.searchQuery.trim().toLowerCase();
+      return state.orders.filter(order => {
+        const status = String(order.status || 'Новый').trim();
+        let matchesFilter = true;
+        if (state.activeFilter === 'active') {
+          matchesFilter = !isFinalStatus(status);
+        } else if (state.activeFilter !== 'all') {
+          matchesFilter = status === state.activeFilter;
+        }
+
+        const haystack = [
+          order.order_id,
+          order.customer_name,
+          order.phone,
+          order.address_or_table,
+          order.items_summary,
+          order.order_type,
+        ].join(' ').toLowerCase();
+
+        return matchesFilter && (!q || haystack.includes(q));
+      });
+    }
+
+    function renderOrders() {
+      updateSummaryKpis();
+      const grid = document.getElementById('ordersGrid');
+      const emptyBox = document.getElementById('emptyOrdersBox');
+      const items = getFilteredOrders();
+
+      grid.innerHTML = '';
+      if (items.length === 0) {
+        emptyBox.classList.remove('hidden');
+        return;
+      }
+      emptyBox.classList.add('hidden');
+
+      items.forEach(order => {
+        const status = String(order.status || 'Новый').trim();
+        const isNew = status === 'Новый';
+        const isUpdating = state.updatingOrderIds.has(order.order_id);
+        const telClean = String(order.phone || '').replace(/[^\d+]/g, '');
+
+        const card = document.createElement('article');
+        card.className = isNew
+          ? 'bg-white rounded-2xl border-2 border-rose-500 p-4 space-y-3 shadow-md'
+          : 'bg-white rounded-2xl border border-stone-200 p-4 space-y-3 shadow-2xs';
+
+        const selectOptions = STATUS_OPTIONS.map(opt => {
+          const selected = opt === status ? 'selected' : '';
+          return `<option value="${escapeHtml(opt)}" ${selected}>${escapeHtml(opt)}</option>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-sm font-extrabold text-slate-900">${escapeHtml(order.order_id)}</span>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold ${getStatusBadgeStyle(status)}">${escapeHtml(status)}</span>
+              </div>
+              <div class="text-xs text-slate-500 mt-0.5">
+                ${escapeHtml(order.created_at)} • <strong>${escapeHtml(order.order_type)}</strong> • ${escapeHtml(order.pickup_time || 'Как можно скорее')}
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-base font-extrabold text-pine-900">${Number(order.total_price || 0).toLocaleString('ru-RU')} ₽</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(order.payment_method || '')}</div>
+            </div>
+          </div>
+
+          <div class="rounded-xl bg-stone-50 border border-stone-200/80 p-2.5 text-xs space-y-1">
+            <div class="flex items-center justify-between gap-2 flex-wrap">
+              <span class="font-bold text-slate-800">${escapeHtml(order.customer_name || 'Гость')}</span>
+              ${telClean ? `<a href="tel:${escapeHtml(telClean)}" class="font-bold text-pine-800 underline">${escapeHtml(order.phone)}</a>` : `<span>${escapeHtml(order.phone || '')}</span>`}
+            </div>
+            <div class="text-slate-600">
+              <span class="font-semibold text-slate-700">Куда / столик:</span> ${escapeHtml(order.address_or_table || '—')}
+            </div>
+          </div>
+
+          <div class="text-xs sm:text-sm text-slate-800 leading-relaxed bg-pine-50/50 border border-pine-800/10 rounded-xl p-3">
+            ${escapeHtml(order.items_summary || '')}
+          </div>
+
+          <div class="pt-1 flex items-center justify-between gap-2">
+            <label class="text-xs font-bold text-slate-600 shrink-0">Статус заказа:</label>
+            <select
+              data-order-id="${escapeHtml(order.order_id)}"
+              ${isUpdating ? 'disabled' : ''}
+              class="status-select flex-1 max-w-[220px] px-3 py-2 rounded-xl border border-stone-300 bg-white text-xs sm:text-sm font-bold text-slate-900 focus:outline-none focus:border-pine-800"
+            >
+              ${selectOptions}
+            </select>
+          </div>
+        `;
+
+        const selectEl = card.querySelector('.status-select');
+        selectEl.addEventListener('change', async (e) => {
+          const nextStatus = e.target.value;
+          await updateOrderStatus(order.order_id, nextStatus);
+        });
+
+        grid.appendChild(card);
+      });
+    }
+
+    async function updateOrderStatus(orderId, nextStatus) {
+      if (!ADMIN_CONFIG.GAS_WEB_APP_URL) return;
+      state.updatingOrderIds.add(orderId);
+      renderOrders();
+
+      try {
+        const res = await fetch(ADMIN_CONFIG.GAS_WEB_APP_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'update_order_status',
+            order_id: orderId,
+            status: nextStatus,
+          }),
+        });
+        const data = await res.json();
+        if (data && data.ok) {
+          const target = state.orders.find(o => o.order_id === orderId);
+          if (target) target.status = nextStatus;
+          if (nextStatus !== 'Новый') {
+            state.knownNewOrderIds.delete(orderId);
+          }
+          showToast(`Заказ ${orderId}: статус «${nextStatus}»`, 'success');
+        } else {
+          showToast(data.error || 'Не удалось обновить статус', 'error');
+        }
+      } catch (e) {
+        showToast('Ошибка связи с таблицей при смене статуса', 'error');
+      } finally {
+        state.updatingOrderIds.delete(orderId);
+        renderOrders();
+      }
+    }
+
+    async function pollOrders(isManual = false) {
+      if (!ADMIN_CONFIG.GAS_WEB_APP_URL || state.isPolling) return;
+      state.isPolling = true;
+      const syncEl = document.getElementById('syncStatusText');
+
+      try {
+        const url = `${ADMIN_CONFIG.GAS_WEB_APP_URL}?action=orders_list&t=${Date.now()}`;
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && data.ok && Array.isArray(data.orders)) {
+          const freshNewIds = data.orders
+            .filter(o => String(o.status || '').trim() === 'Новый')
+            .map(o => o.order_id);
+
+          const newlyArrived = freshNewIds.filter(id => !state.knownNewOrderIds.has(id));
+          state.orders = data.orders;
+          state.knownNewOrderIds = new Set(freshNewIds);
+
+          renderOrders();
+
+          const timeLabel = new Date().toLocaleTimeString('ru-RU', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+          if (syncEl) {
+            syncEl.textContent = `Автоопрос каждые 12 сек • Обновлено в ${timeLabel}`;
+          }
+
+          if (newlyArrived.length > 0 && (state.hasInitialLoad || isManual)) {
+            playNewOrderChime();
+            showToast(`Новый заказ: ${newlyArrived.join(', ')}`, 'success');
+          } else if (isManual) {
+            showToast('Список заказов обновлён');
+          }
+
+          state.hasInitialLoad = true;
+        }
+      } catch (e) {
+        if (syncEl) {
+          syncEl.textContent = 'Нет связи с таблицей — повторная попытка через 12 сек';
+        }
+        if (isManual) {
+          showToast('Не удалось загрузить заказы', 'error');
+        }
+      } finally {
+        state.isPolling = false;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      updateSoundButtonUi();
+
+      document.getElementById('toggleSoundBtn').addEventListener('click', () => {
+        state.soundEnabled = !state.soundEnabled;
+        localStorage.setItem('steklyashka_admin_sound', String(state.soundEnabled));
+        updateSoundButtonUi();
+        if (state.soundEnabled) {
+          playNewOrderChime();
+          showToast('Звуковые оповещения включены', 'success');
+        } else {
+          showToast('Звуковые оповещения выключены');
+        }
+      });
+
+      document.getElementById('unlockAudioBtn').addEventListener('click', () => {
+        state.soundEnabled = true;
+        localStorage.setItem('steklyashka_admin_sound', 'true');
+        updateSoundButtonUi();
+        playNewOrderChime();
+      });
+
+      document.getElementById('manualRefreshBtn').addEventListener('click', () => pollOrders(true));
+
+      document.querySelectorAll('.filter-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          state.activeFilter = tab.dataset.filter;
+          document.querySelectorAll('.filter-tab').forEach(t => {
+            const active = t.dataset.filter === state.activeFilter;
+            t.className = active
+              ? 'filter-tab px-3 py-1.5 rounded-xl bg-pine-800 text-white text-xs font-bold whitespace-nowrap'
+              : 'filter-tab px-3 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-slate-700 text-xs font-semibold whitespace-nowrap';
+          });
+          renderOrders();
+        });
+      });
+
+      document.getElementById('orderSearchInput').addEventListener('input', (e) => {
+        state.searchQuery = e.target.value;
+        renderOrders();
+      });
+
+      pollOrders(false);
+      setInterval(() => {
+        if (!document.hidden) {
+          pollOrders(false);
+        }
+      }, ADMIN_CONFIG.POLL_INTERVAL_MS);
+    });
+  </script>
+</body>
+</html>

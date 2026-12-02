@@ -36,7 +36,11 @@
   </script>
 
   <style>
-    /* Плавные анимации и скрытие полосы прокрутки у горизонтальных фильтров */
+    .glass-header {
+      background: rgba(250, 248, 245, 0.9);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+    }
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -44,15 +48,10 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    .glass-header {
-      background: rgba(250, 248, 245, 0.92);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-    }
-    @keyframes modalSlideUp {
+    @keyframes modalIn {
       from {
         opacity: 0;
-        transform: translateY(18px) scale(0.98);
+        transform: translateY(10px) scale(0.98);
       }
       to {
         opacity: 1;
@@ -60,80 +59,123 @@
       }
     }
     .animate-modal {
-      animation: modalSlideUp 0.2s ease-out forwards;
+      animation: modalIn 0.18s ease-out;
     }
   </style>
 </head>
-<body class="bg-creamBg text-slate-900 font-sans antialiased selection:bg-emerald-200 selection:text-pine pb-28">
-
-  <!-- Конфигурация подключения к Google Apps Script -->
-  <script>
-    const APP_CONFIG = {
-      GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbziarbGT9MDqUwP6ON9dxieAisAygkaRZ6AI_3iCbnvw4-AHhzJwcVbE96-_dde4-ZAVA/exec',
-      CACHE_TTL_MS: 5 * 60 * 1000,
-      CAFE_TIMEZONE: 'Asia/Yekaterinburg',
-      DEFAULT_CAFE_NAME: 'The Стекляшка',
-      DEFAULT_ADDRESS: 'посёлок Соты, ул. Чемпионов, 13/1',
-      DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541'
-    };
-  </script>
-
-  <!-- Верхняя шапка приложения -->
+<body class="bg-creamBg text-slate-900 font-sans antialiased pb-24 selection:bg-pine selection:text-white">
+  <!-- Верхняя шапка приложения в стиле современных фудтех-сервисов -->
   <header class="glass-header sticky top-0 z-30 border-b border-slate-200/80">
-    <div class="max-w-5xl mx-auto px-4 py-3 space-y-2.5">
-      <div class="w-full text-center">
-        <span id="cafeNameEl" class="block w-full text-lg sm:text-xl font-bold text-pine tracking-tight text-center">The Стекляшка</span>
-      </div>
+    <div class="max-w-5xl mx-auto px-3.5 sm:px-4 pt-2.5 pb-2.5 space-y-2">
+      <!-- Уровень 1: Бренд-знак с названием слева и компактный блок действий справа -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0">
+          <div class="w-9 h-9 rounded-xl bg-pine text-amber-200 flex items-center justify-center shrink-0 shadow-xs" aria-hidden="true">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3.5" y="4.5" width="17" height="15" rx="3" />
+              <line x1="12" y1="4.5" x2="12" y2="19.5" />
+              <line x1="3.5" y1="12" x2="20.5" y2="12" />
+            </svg>
+          </div>
+          <span id="cafeNameEl" class="text-[17px] sm:text-xl font-bold text-pine tracking-tight truncate">The Стекляшка</span>
+        </div>
 
-      <div class="flex items-start justify-between gap-3">
-        <p id="cafeAddressEl" class="text-xs text-slate-500 leading-snug line-clamp-2 max-w-[65%]">
-          посёлок Соты, ул. Чемпионов, 13/1
-        </p>
-        <span id="kitchenStatusBadge" class="inline-flex items-center px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-medium bg-emerald-100 text-emerald-800 whitespace-nowrap shrink-0">
-          Принимаем заказы
-        </span>
-      </div>
+        <div class="flex items-center gap-1.5 shrink-0 ml-auto">
+          <button
+            id="installPwaBtn"
+            type="button"
+            title="Добавить приложение на экран"
+            class="inline-flex items-center justify-center gap-1 px-2.5 py-1.5 rounded-full text-[11px] sm:text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-2xs whitespace-nowrap"
+          >
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 3v12" />
+              <path d="m7 10 5 5 5-5" />
+              <path d="M5 21h14" />
+            </svg>
+            <span class="hidden sm:inline">На экран</span>
+          </button>
 
-      <div class="flex items-center justify-between gap-1.5 sm:gap-2">
-        <button
-          id="installPwaBtn"
-          type="button"
-          class="inline-flex items-center justify-center gap-1 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-pine text-white hover:bg-pineDark transition shadow-sm whitespace-nowrap"
-        >
-          <span>+ На экран</span>
-        </button>
-
-        <div class="flex items-center gap-1.5 sm:gap-2">
           <button
             id="openMyOrdersBtn"
             type="button"
-            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-white text-slate-800 border border-slate-200 hover:bg-slate-50 transition whitespace-nowrap"
+            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-white text-slate-800 border border-slate-200/90 hover:bg-slate-50 transition shadow-2xs whitespace-nowrap"
           >
-            <span>Мои заказы</span>
-            <span id="activeOrdersBadge" class="hidden px-1.5 py-0.5 rounded-full bg-pine text-white text-[11px] font-bold">0</span>
+            <svg class="w-3.5 h-3.5 text-pine shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+              <path d="M3 6h18" />
+              <path d="M16 10a4 4 0 0 1-8 0" />
+            </svg>
+            <span class="sm:hidden">Заказы</span>
+            <span class="hidden sm:inline">Мои заказы</span>
+            <span id="activeOrdersBadge" class="hidden px-1.5 py-0.5 rounded-full bg-pine text-white text-[10px] font-bold leading-none">0</span>
           </button>
 
           <button
             id="openLoyaltyBtn"
             type="button"
-            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-2 rounded-xl text-xs font-semibold bg-amber-50 text-amber-900 border border-amber-200/80 hover:bg-amber-100 transition whitespace-nowrap"
+            aria-label="Карта гостя"
+            class="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-3 py-1.5 rounded-full text-xs font-semibold bg-amber-50 text-amber-950 border border-amber-200/90 hover:bg-amber-100 transition whitespace-nowrap"
           >
-            <span>Карта гостя</span>
-            <span id="stampCountBadge" class="px-1.5 py-0.5 rounded-full bg-amberWarm text-white text-[11px] font-bold">0/6</span>
+            <svg class="w-3.5 h-3.5 text-amberWarm shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 8h1a4 4 0 1 1 0 8h-1" />
+              <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z" />
+              <line x1="6" y1="2" x2="6" y2="4" />
+              <line x1="10" y1="2" x2="10" y2="4" />
+              <line x1="14" y1="2" x2="14" y2="4" />
+            </svg>
+            <span class="hidden sm:inline">Карта гостя</span>
+            <span id="stampCountBadge" class="px-1.5 py-0.5 rounded-full bg-amberWarm text-white text-[11px] font-bold leading-none">0/6</span>
           </button>
         </div>
       </div>
 
-      <!-- Переключатель 3 сценариев: Доставка / С собой / В зале -->
-      <div class="grid grid-cols-3 gap-1.5 bg-slate-200/70 p-1 rounded-2xl">
-        <button type="button" data-order-type="Доставка" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white text-pine shadow-xs">
-          Доставка по Сотам
+      <!-- Уровень 2: Компактная строка статуса кухни и адреса -->
+      <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
+        <span class="inline-flex items-center gap-1.5 font-medium text-emerald-800 shrink-0">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span id="kitchenStatusBadge">Принимаем заказы</span>
+        </span>
+
+        <a
+          id="headerGisLink"
+          href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="inline-flex items-center gap-1 text-slate-500 hover:text-pine transition min-w-0 truncate"
+        >
+          <svg class="w-3 h-3 text-slate-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z" />
+            <circle cx="12" cy="10" r="3" />
+          </svg>
+          <span id="cafeAddressEl" class="truncate">посёлок Соты, ул. Чемпионов, 13/1</span>
+        </a>
+      </div>
+
+      <!-- Уровень 3: Однострочный сегментный переключатель способа получения -->
+      <div class="grid grid-cols-3 gap-1 bg-slate-200/75 p-1 rounded-2xl">
+        <button type="button" data-order-type="Доставка" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-pine shadow-xs whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 18H3c-.6 0-1-.4-1-1V7c0-.6.4-1 1-1h10c.6 0 1 .4 1 1v11" />
+            <path d="M14 9h4l4 4v4c0 .6-.4 1-1 1h-2" />
+            <circle cx="7" cy="18" r="2" />
+            <circle cx="17" cy="18" r="2" />
+          </svg>
+          <span>Доставка</span>
         </button>
-        <button type="button" data-order-type="С собой" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
-          С собой по пути
+        <button type="button" data-order-type="С собой" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z" />
+            <path d="M3 6h18" />
+          </svg>
+          <span>С собой</span>
         </button>
-        <button type="button" data-order-type="В зале" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900">
-          В зале / QR-стол
+        <button type="button" data-order-type="В зале" class="order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap">
+          <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2" />
+            <path d="M7 2v20" />
+            <path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7" />
+          </svg>
+          <span>В зале</span>
         </button>
       </div>
     </div>
@@ -466,6 +508,15 @@
   </div>
 
   <script>
+    const APP_CONFIG = {
+      // Вставь сюда URL развёрнутого веб-приложения Google Apps Script (https://script.google.com/macros/s/.../exec)
+      GAS_WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbziarbGT9MDqUwP6ON9dxieAisAygkaRZ6AI_3iCbnvw4-AHhzJwcVbE96-_dde4-ZAVA/exec',
+      CACHE_TTL_MS: 5 * 60 * 1000,
+      DEFAULT_CAFE_NAME: 'The Стекляшка',
+      DEFAULT_ADDRESS: 'посёлок Соты, ул. Чемпионов, 13/1',
+      DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541'
+    };
+
     const FALLBACK_DATA = {
       settings: {
         cafe_name: 'The Стекляшка',
@@ -641,7 +692,7 @@
       try {
         localStorage.setItem(key, JSON.stringify(value));
       } catch (e) {
-        // Игнорируем ошибку переполнения хранилища
+        // Игнорируем ошибку хранилища в изолированном окне
       }
     }
 
@@ -800,7 +851,11 @@
       document.getElementById('cafeAddressEl').textContent = address;
       document.getElementById('kitchenStatusBadge').textContent = state.settings.kitchen_status || 'Принимаем заказы';
       document.getElementById('footerAddressEl').textContent = `${address} • Завтраки с ${breakfastStart} до ${breakfastEnd}`;
-      document.getElementById('gisLinkEl').href = state.settings.gis_url || APP_CONFIG.DEFAULT_GIS_URL;
+
+      const resolvedGisUrl = state.settings.gis_url || APP_CONFIG.DEFAULT_GIS_URL;
+      document.getElementById('gisLinkEl').href = resolvedGisUrl;
+      const headerGisEl = document.getElementById('headerGisLink');
+      if (headerGisEl) headerGisEl.href = resolvedGisUrl;
 
       updateTimeHeroBanner(breakfastStart, breakfastEnd);
       renderCategoryChips();
@@ -1250,8 +1305,8 @@
       document.querySelectorAll('.order-type-btn').forEach(btn => {
         const active = btn.dataset.orderType === type;
         btn.className = active
-          ? 'order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition bg-white text-pine shadow-xs'
-          : 'order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition text-slate-600 hover:text-slate-900';
+          ? 'order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-semibold transition flex items-center justify-center gap-1.5 bg-white text-pine shadow-xs whitespace-nowrap'
+          : 'order-type-btn py-2 px-2 rounded-xl text-xs sm:text-sm font-medium transition flex items-center justify-center gap-1.5 text-slate-600 hover:text-slate-900 whitespace-nowrap';
       });
 
       const subtitle = document.getElementById('cartOrderTypeSubtitle');
@@ -1300,7 +1355,7 @@
       badge.className = isSuccess
         ? 'inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-emerald-100 text-emerald-800'
         : 'inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-rose-100 text-rose-800';
-      badge.textContent = isSuccess ? 'Заказ отправлен' : 'Ошибка отправки';
+      badge.textContent = isSuccess ? 'Готово' : 'Внимание';
       document.getElementById('statusModalTitle').textContent = title;
       document.getElementById('statusModalText').textContent = text;
       document.getElementById('statusModal').classList.remove('hidden');
@@ -1615,7 +1670,7 @@
         if (isIos) {
           showStatusModal(
             'Добавить на экран «Домой»',
-            'Нажмите кнопку «Поделиться» в нижней панели Safari и выберите «На экран «Домой»», чтобы запускать меню «The Стекляшки» в один касание.',
+            'Нажмите кнопку «Поделиться» в нижней панели Safari и выберите «На экран «Домой»», чтобы запускать меню «The Стекляшки» в одно касание.',
             true
           );
         } else {

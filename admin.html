@@ -42,48 +42,6 @@
   <!-- Уведомления без использования alert() -->
   <div id="toastContainer" class="fixed top-4 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-[92%] max-w-md"></div>
 
-  <!-- Экран входа по PIN-коду смены -->
-  <div id="pinLockScreen" class="fixed inset-0 z-40 flex items-center justify-center bg-pine-900/95 backdrop-blur-xs p-4">
-    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl p-6 space-y-4">
-      <div class="space-y-1">
-        <span class="inline-block px-2.5 py-0.5 rounded-full bg-pine-100 text-pine-900 text-[11px] font-bold">
-          Доступ сотрудников
-        </span>
-        <h2 class="text-xl font-extrabold text-slate-900">Вход в панель смены</h2>
-        <p class="text-xs text-slate-500">
-          Введите PIN-код смены для просмотра заказов и смены статусов. Сессия сохраняется на время смены в этом браузере.
-        </p>
-      </div>
-
-      <form id="pinLoginForm" class="space-y-3">
-        <div>
-          <label for="shiftPinInput" class="block text-xs font-bold text-slate-700 mb-1">PIN-код смены</label>
-          <input
-            id="shiftPinInput"
-            type="password"
-            inputmode="numeric"
-            autocomplete="current-password"
-            required
-            placeholder="••••"
-            class="w-full px-4 py-2.5 rounded-xl bg-stone-50 border border-stone-300 text-sm font-bold tracking-widest focus:outline-none focus:border-pine-800"
-          />
-        </div>
-        <button
-          id="pinSubmitBtn"
-          type="submit"
-          class="w-full py-3 px-4 rounded-2xl bg-pine-800 hover:bg-pine-900 text-white text-sm font-bold transition shadow-sm"
-        >
-          Войти в смену
-        </button>
-      </form>
-
-      <div class="pt-2 border-t border-stone-100 flex items-center justify-between text-[11px] text-slate-400">
-        <span>The Стекляшка</span>
-        <span>По умолчанию: 2026</span>
-      </div>
-    </div>
-  </div>
-
   <!-- Верхняя панель смены -->
   <header class="sticky top-0 z-30 bg-pine-900 text-white border-b border-pine-800 shadow-sm">
     <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
@@ -132,16 +90,6 @@
           <span>Таблица</span>
           <span>↗</span>
         </a>
-
-        <!-- Выход / смена PIN-кода -->
-        <button
-          id="lockShiftBtn"
-          type="button"
-          title="Заблокировать панель до ввода PIN-кода"
-          class="inline-flex items-center gap-1 px-3 py-2 rounded-xl bg-white/10 hover:bg-white/20 text-white text-xs font-bold transition"
-        >
-          <span>🔒 Выйти</span>
-        </button>
       </div>
     </div>
   </header>
@@ -234,8 +182,6 @@
       POLL_INTERVAL_MS: 12000,
     };
 
-    const PIN_STORAGE_KEY = 'steklyashka_shift_pin_v1';
-
     const STATUS_OPTIONS = [
       'Новый',
       'На кухне',
@@ -247,8 +193,6 @@
 
     const state = {
       orders: [],
-      shiftPin: sessionStorage.getItem(PIN_STORAGE_KEY) || '',
-      isUnlocked: false,
       activeFilter: 'active',
       searchQuery: '',
       soundEnabled: localStorage.getItem('steklyashka_admin_sound') !== 'false',
@@ -259,18 +203,23 @@
       updatingOrderIds: new Set(),
     };
 
-    function showPinLockScreen(message) {
-      state.isUnlocked = false;
-      document.getElementById('pinLockScreen')?.classList.remove('hidden');
-      if (message) {
-        showToast(message, 'error');
-      }
-      setTimeout(() => document.getElementById('shiftPinInput')?.focus(), 50);
-    }
-
-    function hidePinLockScreen() {
-      state.isUnlocked = true;
-      document.getElementById('pinLockScreen')?.classList.add('hidden');
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const el = document.createElement('div');
+      const cls =
+        type === 'error'
+          ? 'bg-rose-700 text-white'
+          : type === 'success'
+            ? 'bg-emerald-800 text-white'
+            : 'bg-slate-900 text-white';
+      el.className = `${cls} px-4 py-2.5 rounded-2xl shadow-lg text-xs sm:text-sm font-semibold text-center transition-all duration-200`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.classList.add('opacity-0');
+        setTimeout(() => el.remove(), 220);
+      }, 2800);
     }
 
     /**
@@ -466,10 +415,7 @@
     }
 
     async function updateOrderStatus(orderId, nextStatus) {
-      if (!ADMIN_CONFIG.GAS_WEB_APP_URL || !state.shiftPin) {
-        showPinLockScreen('Введите PIN-код смены');
-        return;
-      }
+      if (!ADMIN_CONFIG.GAS_WEB_APP_URL) return;
       state.updatingOrderIds.add(orderId);
       renderOrders();
 
@@ -479,7 +425,6 @@
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             action: 'update_order_status',
-            pin: state.shiftPin,
             order_id: orderId,
             status: nextStatus,
           }),
@@ -492,10 +437,6 @@
             state.knownNewOrderIds.delete(orderId);
           }
           showToast(`Заказ ${orderId}: статус «${nextStatus}»`, 'success');
-        } else if (data && data.code === 'UNAUTHORIZED') {
-          sessionStorage.removeItem(PIN_STORAGE_KEY);
-          state.shiftPin = '';
-          showPinLockScreen('Неверный PIN-код смены');
         } else {
           showToast(data.error || 'Не удалось обновить статус', 'error');
         }
@@ -509,19 +450,14 @@
 
     async function pollOrders(isManual = false) {
       if (!ADMIN_CONFIG.GAS_WEB_APP_URL || state.isPolling) return;
-      if (!state.shiftPin) {
-        showPinLockScreen();
-        return;
-      }
       state.isPolling = true;
       const syncEl = document.getElementById('syncStatusText');
 
       try {
-        const url = `${ADMIN_CONFIG.GAS_WEB_APP_URL}?action=orders_list&pin=${encodeURIComponent(state.shiftPin)}&t=${Date.now()}`;
+        const url = `${ADMIN_CONFIG.GAS_WEB_APP_URL}?action=orders_list&t=${Date.now()}`;
         const res = await fetch(url);
         const data = await res.json();
         if (data && data.ok && Array.isArray(data.orders)) {
-          hidePinLockScreen();
           const freshNewIds = data.orders
             .filter(o => String(o.status || '').trim() === 'Новый')
             .map(o => o.order_id);
@@ -545,10 +481,6 @@
           }
 
           state.hasInitialLoad = true;
-        } else if (data && data.code === 'UNAUTHORIZED') {
-          sessionStorage.removeItem(PIN_STORAGE_KEY);
-          state.shiftPin = '';
-          showPinLockScreen(state.hasInitialLoad ? 'Сессия завершена, введите PIN-код' : 'Неверный PIN-код смены');
         }
       } catch (e) {
         if (syncEl) {
@@ -572,24 +504,6 @@
 
     document.addEventListener('DOMContentLoaded', () => {
       updateSoundButtonUi();
-
-      document.getElementById('pinLoginForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const pinVal = String(document.getElementById('shiftPinInput').value || '').trim();
-        if (!pinVal) return;
-        state.shiftPin = pinVal;
-        sessionStorage.setItem(PIN_STORAGE_KEY, pinVal);
-        document.getElementById('shiftPinInput').value = '';
-        await pollOrders(true);
-      });
-
-      document.getElementById('lockShiftBtn').addEventListener('click', () => {
-        sessionStorage.removeItem(PIN_STORAGE_KEY);
-        state.shiftPin = '';
-        state.orders = [];
-        renderOrders();
-        showPinLockScreen('Панель смены заблокирована');
-      });
 
       document.getElementById('toggleSoundBtn').addEventListener('click', () => {
         state.soundEnabled = !state.soundEnabled;

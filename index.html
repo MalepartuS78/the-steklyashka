@@ -43,7 +43,6 @@
       -webkit-tap-highlight-color: transparent;
       overflow-x: hidden;
     }
-    /* Скрытие полосы прокрутки для горизонтальных вкладок категорий */
     .no-scrollbar::-webkit-scrollbar {
       display: none;
     }
@@ -51,7 +50,6 @@
       -ms-overflow-style: none;
       scrollbar-width: none;
     }
-    /* Плавная анимация модальных окон */
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -66,7 +64,6 @@
     .modal-panel {
       animation: slideUp 0.22s ease-out forwards;
     }
-    /* Фирменные «стеклянные» поверхности в духе городского бистро */
     .glass-card {
       background: rgba(255, 255, 255, 0.86);
       backdrop-filter: blur(12px);
@@ -110,7 +107,7 @@
         </div>
 
         <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          <!-- Кнопка установки на экран (скрывается автоматически в standalone-режиме) -->
+          <!-- Кнопка установки на экран -->
           <button
             id="installAppBtn"
             type="button"
@@ -399,7 +396,6 @@
   <!-- МОДАЛЬНОЕ ОКНО 1: Карточка товара с выбором добавок -->
   <div id="itemModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
-      <!-- Кнопка закрытия поверх всего содержимого -->
       <button
         id="closeItemModalBtn"
         type="button"
@@ -420,7 +416,7 @@
         <div class="pr-10 space-y-1.5">
           <div class="flex items-center gap-2 flex-wrap">
             <span id="itemModalCategory" class="text-[11px] font-bold uppercase tracking-wider text-pine-700"></span>
-            <span id="itemModalWeight" class="text-xs text-slate-400"></span>
+            <span id="itemModalWeight" class="hidden inline-flex items-center px-2 py-0.5 rounded-md bg-stone-100 text-slate-600 text-xs font-semibold"></span>
           </div>
           <h3 id="itemModalTitle" class="text-xl font-extrabold text-slate-900 leading-snug"></h3>
           <p id="itemModalDesc" class="text-sm text-slate-600 leading-relaxed"></p>
@@ -433,7 +429,7 @@
         </div>
       </div>
 
-      <!-- Футер модального окна товара: количество и кнопка добавления -->
+      <!-- Футер модального окна товара -->
       <div class="p-4 sm:p-5 border-t border-stone-200 bg-stone-50 flex items-center justify-between gap-3">
         <div class="flex items-center gap-3 bg-white border border-stone-200 rounded-2xl px-3 py-2">
           <button id="itemQtyMinusBtn" type="button" class="w-7 h-7 rounded-xl bg-stone-100 hover:bg-stone-200 font-bold text-slate-800">−</button>
@@ -492,7 +488,7 @@
           <input id="useLoyaltyRewardCheckbox" type="checkbox" class="w-5 h-5 accent-pine-800 rounded" />
         </div>
 
-        <!-- Промокод (исправлено переполнение ширины на мобильном) -->
+        <!-- Промокод -->
         <div class="space-y-1.5">
           <label for="promoCodeInput" class="block text-xs font-bold text-slate-700">Промокод</label>
           <div class="flex items-center gap-2 w-full">
@@ -617,7 +613,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО 3: Мои заказы (история и живые статусы из Google Таблицы) -->
+  <!-- МОДАЛЬНОЕ ОКНО 3: Мои заказы -->
   <div id="myOrdersModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel relative w-full max-w-lg bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
       <div class="px-5 pt-5 pb-3 border-b border-stone-100 flex items-center justify-between gap-3">
@@ -651,7 +647,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО 4: Карта гостя (программа лояльности) -->
+  <!-- МОДАЛЬНОЕ ОКНО 4: Карта гостя -->
   <div id="loyaltyModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 space-y-5">
       <div class="flex items-start justify-between gap-3">
@@ -687,7 +683,7 @@
     </div>
   </div>
 
-  <!-- МОДАЛЬНОЕ ОКНО 5: Инструкция установки на экран (для iOS и десктопа) -->
+  <!-- МОДАЛЬНОЕ ОКНО 5: Инструкция установки на экран -->
   <div id="installHelpModal" class="hidden fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-slate-900/60 backdrop-blur-xs p-0 sm:p-4 modal-backdrop" role="dialog" aria-modal="true">
     <div class="modal-panel relative w-full max-w-md bg-white rounded-t-3xl sm:rounded-3xl shadow-2xl p-5 sm:p-6 space-y-4">
       <div class="flex items-start justify-between gap-3">
@@ -728,12 +724,9 @@
       CUSTOMER: 'steklyashka_customer_v1',
       STAMPS: 'steklyashka_stamps_v1',
       ORDERS: 'steklyashka_orders_v1',
-      CACHE: 'steklyashka_cache_v2',
+      CACHE: 'steklyashka_cache_v3',
     };
 
-    /**
-     * Безопасная работа с localStorage.
-     */
     function loadJson(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -751,9 +744,6 @@
       }
     }
 
-    /**
-     * Всплывающие уведомления (Toast) вместо alert().
-     */
     function showToast(message, type = 'info') {
       const container = document.getElementById('toastContainer');
       if (!container) return;
@@ -780,9 +770,6 @@
       }, 2600);
     }
 
-    /**
-     * Резервный каталог меню на случай офлайна или первичной загрузки.
-     */
     const FALLBACK_DATA = {
       settings: {
         cafe_name: 'The Стекляшка',
@@ -797,93 +784,93 @@
         gis_url: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541'
       },
       menu: [
-        { id: 'pz-01', category: 'Пицца и не только', title: 'Маргарита', description: 'Моцарелла, красный соус, оливковое масло.', weight_g: '', price: 620, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'pz-02', category: 'Пицца и не только', title: 'Пепперони', description: 'Пепперони, моцарелла, красный соус, оливковое масло.', weight_g: '', price: 690, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'pz-03', category: 'Пицца и не только', title: 'Четыре сыра', description: 'Моцарелла, горгонзола, пармезан, копчёный сулугуни, соус фета, оливковое масло.', weight_g: '', price: 770, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-04', category: 'Пицца и не только', title: 'Груша-горгонзола', description: 'Моцарелла, горгонзола, груша, трюфельное масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-05', category: 'Пицца и не только', title: 'Пицца мясная с маринованными огурцами', description: 'Красный соус, соус барбекю, моцарелла, ветчина, куриная грудка, пепперони, гуанчале, маринованный огурец, лук.', weight_g: '', price: 950, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-06', category: 'Пицца и не только', title: 'Пицца от шефа', description: 'Авокадо, страчателла, моцарелла, мисо соус, тыквенные и подсолнуха семечки, терияки, фета, трюфельное масло.', weight_g: '', price: 1340, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'pz-07', category: 'Пицца и не только', title: 'Пармиджано с баклажаном', description: 'Красный соус, моцарелла, баклажаны, томаты, соус песто, пармезан.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-08', category: 'Пицца и не только', title: 'Курица с грибами', description: 'Куриная грудка, грибы, моцарелла, шпинат, пармезан, оливковое масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-09', category: 'Пицца и не только', title: 'Ветчина с грибами', description: 'Ветчина, шампиньоны, моцарелла, красный соус, пармезан, оливковое масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-10', category: 'Пицца и не только', title: 'Сендвич-пицца Цезарь', description: 'Соус цезарь, куриная грудка, томаты, айсберг, пармезан.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-11', category: 'Пицца и не только', title: 'Пицца с креветками и брокколи', description: 'Моцарелла, соус фета, креветки, брокколи, томаты, соус песто, каперсы.', weight_g: '', price: 1060, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-12', category: 'Пицца и не только', title: 'Пицца дьябло с халапеньо', description: 'Красный соус, моцарелла, чоризо, халапеньо, шрирача, оливковое масло.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'pz-13', category: 'Пицца и не только', title: 'Хачапури по-аджарски', description: 'Сулугуни, адыгейский сыр, яйцо, сливочное масло.', weight_g: '', price: 650, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'pz-14', category: 'Пицца и не только', title: 'Пицца с ростбифом', description: 'Моцарелла, соус тоннато, ростбиф, черри, руккола.', weight_g: '', price: 960, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'st-01', category: 'Закуски', title: 'Креветки темпура', description: 'Хрустящие креветки в лёгком кляре темпура.', weight_g: '', price: 520, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'st-02', category: 'Закуски', title: 'Парфе из печени цыплёнка на бородинском', description: 'Нежное парфе на бородинском хлебе.', weight_g: '', price: 220, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'st-03', category: 'Закуски', title: 'Фета с вялеными томатами', description: 'Сыр фета с пряными вялеными томатами.', weight_g: '', price: 120, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'st-04', category: 'Закуски', title: 'Брускетта с лососем', description: 'Хрустящий хлеб со слабосолёным лососем.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'st-05', category: 'Закуски', title: 'Брускетта с ростбифом', description: 'Хрустящий хлеб с нежным ростбифом.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sl-01', category: 'Салаты', title: 'С хрустящим баклажаном и томатами', description: 'Хрустящие баклажаны со спелыми томатами.', weight_g: '', price: 490, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'sl-02', category: 'Салаты', title: 'Большой зелёный салат с авокадо', description: 'Свежая зелень и спелый авокадо.', weight_g: '', price: 690, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sl-03', category: 'Салаты', title: 'С лососем в манго соусе', description: 'Лосось с ярким соусом манго.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sl-04', category: 'Салаты', title: 'С клубникой, томатами и сыром рикотта', description: 'Клубника, томаты и нежная рикотта.', weight_g: '', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sl-05', category: 'Салаты', title: 'Цезарь', description: 'Классический Цезарь — выберите вариант в добавках.', weight_g: '', price: 490, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"С креветкой","price":190},{"name":"С лососем","price":220}]' },
-        { id: 'sl-06', category: 'Салаты', title: 'С ростбифом в соусе тоннато', description: 'Ростбиф под соусом тоннато.', weight_g: '', price: 690, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sl-07', category: 'Салаты', title: 'Поке', description: 'Свежий поке — выберите вариант в добавках.', weight_g: '', price: 580, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"С креветкой","price":110},{"name":"С лососем","price":160}]' },
-        { id: 'sp-01', category: 'Супы', title: 'Том ям с морепродуктами', description: 'Ароматный суп том ям с морепродуктами.', weight_g: '', price: 750, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'sp-02', category: 'Супы', title: 'Тыквенный с креветками и страчателлой', description: 'Бархатный тыквенный суп с креветками и страчателлой.', weight_g: '', price: 670, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sp-03', category: 'Супы', title: 'Окрошка', description: 'Освежающая окрошка.', weight_g: '', price: 370, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sp-04', category: 'Супы', title: 'Бульон куриный с домашней лапшой', description: 'Наваристый куриный бульон с домашней лапшой.', weight_g: '', price: 280, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ht-01', category: 'Горячее', title: 'Лосось терияки', description: 'Лосось в глазури терияки.', weight_g: '', price: 1090, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ht-02', category: 'Горячее', title: 'Бефстроганов с картофельным пюре', description: 'Нежный бефстроганов с картофельным пюре.', weight_g: '', price: 780, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'ht-03', category: 'Горячее', title: 'Паста с курицей и грибами', description: 'Паста с курицей и грибами.', weight_g: '', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ht-04', category: 'Горячее', title: 'Паста карбонара', description: 'Классическая паста карбонара.', weight_g: '', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ht-05', category: 'Горячее', title: 'Паста с креветками и лососем в соусе песто', description: 'Паста с креветками и лососем в ароматном соусе песто.', weight_g: '', price: 890, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ht-06', category: 'Горячее', title: 'Пельмени', description: 'Говядина / баранина / конина.', weight_g: '', price: 490, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-01', category: 'Снеки', title: 'Картофель фри', description: 'Хрустящий картофель фри.', weight_g: '', price: 230, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-02', category: 'Снеки', title: 'Картофель по-деревенски', description: 'Ароматный картофель по-деревенски.', weight_g: '', price: 230, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-03', category: 'Снеки', title: 'Наггетсы', description: 'Хрустящие куриные наггетсы.', weight_g: '', price: 370, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-04', category: 'Снеки', title: 'Корндог', description: 'Сосиска в хрустящей кукурузной панировке.', weight_g: '', price: 280, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-05', category: 'Снеки', title: 'Батат фри с пармезаном', description: 'Сладковатый батат фри с тёртым пармезаном.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'sn-06', category: 'Снеки', title: 'Куриные крылышки с картофелем фри', description: 'Куриные крылышки с порцией картофеля фри.', weight_g: '', price: 580, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-07', category: 'Снеки', title: 'Вафли с курицей и сыром', description: 'Сытная вафля с курицей и сыром.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-08', category: 'Снеки', title: 'Вафли с лососем и авокадо', description: 'Сытная вафля с лососем и авокадо.', weight_g: '', price: 650, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'sn-09', category: 'Снеки', title: 'Вафли с ветчиной', description: 'Сытная вафля с ветчиной.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ds-01', category: 'Десерты', title: 'Вафля нутелла-банан', description: 'Хрустящая вафля с шоколадно-ореховой пастой и бананом.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'ds-02', category: 'Десерты', title: 'Вафля груша-карамель', description: 'Ароматная вафля с грушей и карамелью.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ds-03', category: 'Десерты', title: 'Вафля с персиком', description: 'Нежная вафля с персиком.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ds-04', category: 'Десерты', title: 'Вафля с яблоком, корицей и грецким орехом', description: 'Тёплая вафля с яблоком, корицей и грецким орехом.', weight_g: '', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ds-05', category: 'Десерты', title: 'Медовик', description: 'Домашний медовик.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ds-06', category: 'Десерты', title: 'Ягодный пирог с мороженым', description: 'Ягодный пирог с шариком мороженого.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'ds-07', category: 'Десерты', title: 'Сырники', description: 'Нежные сырники.', weight_g: '', price: 350, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'ds-08', category: 'Десерты', title: 'Шарик мороженого', description: 'Порция мороженого.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-01', category: 'Кофе', title: 'Эспрессо', description: 'Классический эспрессо.', weight_g: '', price: 180, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-02', category: 'Кофе', title: 'Американо', description: 'Классический американо.', weight_g: '', price: 180, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-03', category: 'Кофе', title: 'Капучино', description: 'Кофе с нежной молочной пенкой.', weight_g: '', price: 220, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"Большой объём (270)","price":50}]' },
-        { id: 'cf-04', category: 'Кофе', title: 'Латте', description: 'Мягкий кофейно-молочный напиток.', weight_g: '', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-05', category: 'Кофе', title: 'Флэт уайт', description: 'Двойной ристретто с бархатистым молоком.', weight_g: '', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-06', category: 'Кофе', title: 'Раф', description: 'Нежный кофейный напиток со сливками.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-07', category: 'Кофе', title: 'Какао', description: 'Тёплый шоколадный напиток.', weight_g: '', price: 220, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-08', category: 'Кофе', title: 'Фраппе', description: 'Холодный взбитый кофейный напиток.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-09', category: 'Кофе', title: 'Бамбл апельсиновый', description: 'Эспрессо с апельсиновым соком.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-10', category: 'Кофе', title: 'Айс-латте', description: 'Освежающий латте со льдом.', weight_g: '', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'cf-11', category: 'Кофе', title: 'Матча-латте', description: 'Японский зелёный чай матча с молоком.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'tea-01', category: 'Авторский чай', title: 'Облепиха апельсин тимьян', description: 'Согревающий авторский чай с облепихой, апельсином и тимьяном.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
-        { id: 'tea-02', category: 'Авторский чай', title: 'Имбирь лемонграсс мята', description: 'Пряный и освежающий чай с имбирём, лемонграссом и мятой.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'tea-03', category: 'Авторский чай', title: 'Ягодный с мятой', description: 'Ягодный чай с прохладной мятой.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'tea-04', category: 'Авторский чай', title: 'Гранат имбирь малина', description: 'Яркий чай с гранатом, имбирём и малиной.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'tea-05', category: 'Авторский чай', title: 'Груша ваниль улун', description: 'Улун с грушей и ванилью.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'tea-06', category: 'Авторский чай', title: 'Травяной чай с чабрецом', description: 'Ароматный травяной чай с чабрецом.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'tea-07', category: 'Авторский чай', title: 'Чай в ассортименте', description: 'Классический чай на выбор.', weight_g: '', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-01', category: 'Лимонады и напитки', title: 'Груша жасмин лесная ягода', description: 'Освежающий напиток с грушей, жасмином и лесной ягодой.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-02', category: 'Лимонады и напитки', title: 'Мохито', description: 'Классический / клубничный / арбуз.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-03', category: 'Лимонады и напитки', title: 'Апельсиновый апероль', description: 'Цитрусовый освежающий напиток.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-04', category: 'Лимонады и напитки', title: 'Ягодный айс ти', description: 'Холодный ягодный чай.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-05', category: 'Лимонады и напитки', title: 'Яблоко-киви', description: 'Освежающий напиток с яблоком и киви.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-06', category: 'Лимонады и напитки', title: 'Гранат и бразильский', description: 'Напиток с гранатом и бразильским акцентом.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-07', category: 'Лимонады и напитки', title: 'Облепиха апельсин', description: 'Облепиха и апельсин.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-08', category: 'Лимонады и напитки', title: 'Ягодно-гранатовый', description: 'Ягодно-гранатовый напиток.', weight_g: '', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
-        { id: 'dr-09', category: 'Лимонады и напитки', title: 'Морс', description: 'Ягодный морс.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-10', category: 'Лимонады и напитки', title: 'Сок', description: 'Фруктовый сок.', weight_g: '', price: 100, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-11', category: 'Лимонады и напитки', title: 'Кола', description: 'Охлаждённая кола.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-12', category: 'Лимонады и напитки', title: 'Холодный чай', description: 'Освежающий холодный чай.', weight_g: '', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-13', category: 'Лимонады и напитки', title: 'Вода', description: 'Питьевая вода.', weight_g: '', price: 100, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-14', category: 'Лимонады и напитки', title: 'Молочный коктейль', description: 'Ваниль / шоколад / клубника.', weight_g: '', price: 250, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-15', category: 'Лимонады и напитки', title: 'Пиво безалкогольное', description: 'Освежающее безалкогольное пиво.', weight_g: '', price: 350, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
-        { id: 'dr-16', category: 'Лимонады и напитки', title: 'Пиво тёмное', description: 'Тёмное пиво.', weight_g: '', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' }
+        { id: 'pz-01', category: 'Пицца и не только', title: 'Маргарита', description: 'Моцарелла, красный соус, оливковое масло.', weight_g: '430 г', price: 620, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-02', category: 'Пицца и не только', title: 'Пепперони', description: 'Пепперони, моцарелла, красный соус, оливковое масло.', weight_g: '450 г', price: 690, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-03', category: 'Пицца и не только', title: 'Четыре сыра', description: 'Моцарелла, горгонзола, пармезан, копчёный сулугуни, соус фета, оливковое масло.', weight_g: '440 г', price: 770, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-04', category: 'Пицца и не только', title: 'Груша-горгонзола', description: 'Моцарелла, горгонзола, груша, трюфельное масло.', weight_g: '450 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-05', category: 'Пицца и не только', title: 'Пицца мясная с маринованными огурцами', description: 'Красный соус, соус барбекю, моцарелла, ветчина, куриная грудка, пепперони, гуанчале, маринованный огурец, лук.', weight_g: '540 г', price: 950, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-06', category: 'Пицца и не только', title: 'Пицца от шефа', description: 'Авокадо, страчателла, моцарелла, мисо соус, тыквенные и подсолнуха семечки, терияки, фета, трюфельное масло.', weight_g: '520 г', price: 1340, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-07', category: 'Пицца и не только', title: 'Пармиджано с баклажаном', description: 'Красный соус, моцарелла, баклажаны, томаты, соус песто, пармезан.', weight_g: '470 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-08', category: 'Пицца и не только', title: 'Курица с грибами', description: 'Куриная грудка, грибы, моцарелла, шпинат, пармезан, оливковое масло.', weight_g: '480 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-09', category: 'Пицца и не только', title: 'Ветчина с грибами', description: 'Ветчина, шампиньоны, моцарелла, красный соус, пармезан, оливковое масло.', weight_g: '480 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-10', category: 'Пицца и не только', title: 'Сендвич-пицца Цезарь', description: 'Соус цезарь, куриная грудка, томаты, айсберг, пармезан.', weight_g: '420 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-11', category: 'Пицца и не только', title: 'Пицца с креветками и брокколи', description: 'Моцарелла, соус фета, креветки, брокколи, томаты, соус песто, каперсы.', weight_g: '490 г', price: 1060, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-12', category: 'Пицца и не только', title: 'Пицца дьябло с халапеньо', description: 'Красный соус, моцарелла, чоризо, халапеньо, шрирача, оливковое масло.', weight_g: '460 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'pz-13', category: 'Пицца и не только', title: 'Хачапури по-аджарски', description: 'Сулугуни, адыгейский сыр, яйцо, сливочное масло.', weight_g: '380 г', price: 650, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'pz-14', category: 'Пицца и не только', title: 'Пицца с ростбифом', description: 'Моцарелла, соус тоннато, ростбиф, черри, руккола.', weight_g: '480 г', price: 960, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-01', category: 'Закуски', title: 'Креветки темпура', description: 'Хрустящие креветки в лёгком кляре темпура.', weight_g: '180 г', price: 520, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'st-02', category: 'Закуски', title: 'Парфе из печени цыплёнка на бородинском', description: 'Нежное парфе на бородинском хлебе.', weight_g: '170 г', price: 220, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-03', category: 'Закуски', title: 'Фета с вялеными томатами', description: 'Сыр фета с пряными вялеными томатами.', weight_g: '130 г', price: 120, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-04', category: 'Закуски', title: 'Брускетта с лососем', description: 'Хрустящий хлеб со слабосолёным лососем.', weight_g: '150 г', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'st-05', category: 'Закуски', title: 'Брускетта с ростбифом', description: 'Хрустящий хлеб с нежным ростбифом.', weight_g: '150 г', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-01', category: 'Салаты', title: 'С хрустящим баклажаном и томатами', description: 'Хрустящие баклажаны со спелыми томатами.', weight_g: '240 г', price: 490, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'sl-02', category: 'Салаты', title: 'Большой зелёный салат с авокадо', description: 'Свежая зелень и спелый авокадо.', weight_g: '260 г', price: 690, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-03', category: 'Салаты', title: 'С лососем в манго соусе', description: 'Лосось с ярким соусом манго.', weight_g: '230 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-04', category: 'Салаты', title: 'С клубникой, томатами и сыром рикотта', description: 'Клубника, томаты и нежная рикотта.', weight_g: '220 г', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-05', category: 'Салаты', title: 'Цезарь', description: 'Классический Цезарь — выберите вариант в добавках.', weight_g: '230 г', price: 490, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"С креветкой","price":190},{"name":"С лососем","price":220}]' },
+        { id: 'sl-06', category: 'Салаты', title: 'С ростбифом в соусе тоннато', description: 'Ростбиф под соусом тоннато.', weight_g: '230 г', price: 690, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sl-07', category: 'Салаты', title: 'Поке', description: 'Свежий поке — выберите вариант в добавках.', weight_g: '320 г', price: 580, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"С креветкой","price":110},{"name":"С лососем","price":160}]' },
+        { id: 'sp-01', category: 'Супы', title: 'Том ям с морепродуктами', description: 'Ароматный суп том ям с морепродуктами.', weight_g: '380 г', price: 750, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'sp-02', category: 'Супы', title: 'Тыквенный с креветками и страчателлой', description: 'Бархатный тыквенный суп с креветками и страчателлой.', weight_g: '320 г', price: 670, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sp-03', category: 'Супы', title: 'Окрошка', description: 'Освежающая окрошка.', weight_g: '350 г', price: 370, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sp-04', category: 'Супы', title: 'Бульон куриный с домашней лапшой', description: 'Наваристый куриный бульон с домашней лапшой.', weight_g: '350 г', price: 280, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-01', category: 'Горячее', title: 'Лосось терияки', description: 'Лосось в глазури терияки.', weight_g: '240 г', price: 1090, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-02', category: 'Горячее', title: 'Бефстроганов с картофельным пюре', description: 'Нежный бефстроганов с картофельным пюре.', weight_g: '330 г', price: 780, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'ht-03', category: 'Горячее', title: 'Паста с курицей и грибами', description: 'Паста с курицей и грибами.', weight_g: '310 г', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-04', category: 'Горячее', title: 'Паста карбонара', description: 'Классическая паста карбонара.', weight_g: '300 г', price: 570, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-05', category: 'Горячее', title: 'Паста с креветками и лососем в соусе песто', description: 'Паста с креветками и лососем в ароматном соусе песто.', weight_g: '320 г', price: 890, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ht-06', category: 'Горячее', title: 'Пельмени', description: 'Говядина / баранина / конина.', weight_g: '280 г', price: 490, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-01', category: 'Снеки', title: 'Картофель фри', description: 'Хрустящий картофель фри.', weight_g: '150 г', price: 230, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-02', category: 'Снеки', title: 'Картофель по-деревенски', description: 'Ароматный картофель по-деревенски.', weight_g: '160 г', price: 230, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-03', category: 'Снеки', title: 'Наггетсы', description: 'Хрустящие куриные наггетсы.', weight_g: '180 г', price: 370, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-04', category: 'Снеки', title: 'Корндог', description: 'Сосиска в хрустящей кукурузной панировке.', weight_g: '150 г', price: 280, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-05', category: 'Снеки', title: 'Батат фри с пармезаном', description: 'Сладковатый батат фри с тёртым пармезаном.', weight_g: '160 г', price: 450, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'sn-06', category: 'Снеки', title: 'Куриные крылышки с картофелем фри', description: 'Куриные крылышки с порцией картофеля фри.', weight_g: '320 г', price: 580, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-07', category: 'Снеки', title: 'Вафли с курицей и сыром', description: 'Сытная вафля с курицей и сыром.', weight_g: '240 г', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-08', category: 'Снеки', title: 'Вафли с лососем и авокадо', description: 'Сытная вафля с лососем и авокадо.', weight_g: '250 г', price: 650, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'sn-09', category: 'Снеки', title: 'Вафли с ветчиной', description: 'Сытная вафля с ветчиной.', weight_g: '230 г', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-01', category: 'Десерты', title: 'Вафля нутелла-банан', description: 'Хрустящая вафля с шоколадно-ореховой пастой и бананом.', weight_g: '230 г', price: 450, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'ds-02', category: 'Десерты', title: 'Вафля груша-карамель', description: 'Ароматная вафля с грушей и карамелью.', weight_g: '230 г', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-03', category: 'Десерты', title: 'Вафля с персиком', description: 'Нежная вафля с персиком.', weight_g: '220 г', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-04', category: 'Десерты', title: 'Вафля с яблоком, корицей и грецким орехом', description: 'Тёплая вафля с яблоком, корицей и грецким орехом.', weight_g: '240 г', price: 450, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-05', category: 'Десерты', title: 'Медовик', description: 'Домашний медовик.', weight_g: '140 г', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-06', category: 'Десерты', title: 'Ягодный пирог с мороженым', description: 'Ягодный пирог с шариком мороженого.', weight_g: '200 г', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'ds-07', category: 'Десерты', title: 'Сырники', description: 'Нежные сырники.', weight_g: '210 г', price: 350, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'ds-08', category: 'Десерты', title: 'Шарик мороженого', description: 'Порция мороженого.', weight_g: '60 г', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-01', category: 'Кофе', title: 'Эспрессо', description: 'Классический эспрессо.', weight_g: '40 мл', price: 180, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-02', category: 'Кофе', title: 'Американо', description: 'Классический американо.', weight_g: '180 мл', price: 180, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-03', category: 'Кофе', title: 'Капучино', description: 'Кофе с нежной молочной пенкой.', weight_g: '200 мл', price: 220, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"Большой объём (270)","price":50}]' },
+        { id: 'cf-04', category: 'Кофе', title: 'Латте', description: 'Мягкий кофейно-молочный напиток.', weight_g: '270 мл', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-05', category: 'Кофе', title: 'Флэт уайт', description: 'Двойной ристретто с бархатистым молоком.', weight_g: '200 мл', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-06', category: 'Кофе', title: 'Раф', description: 'Нежный кофейный напиток со сливками.', weight_g: '270 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-07', category: 'Кофе', title: 'Какао', description: 'Тёплый шоколадный напиток.', weight_g: '250 мл', price: 220, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-08', category: 'Кофе', title: 'Фраппе', description: 'Холодный взбитый кофейный напиток.', weight_g: '300 мл', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-09', category: 'Кофе', title: 'Бамбл апельсиновый', description: 'Эспрессо с апельсиновым соком.', weight_g: '300 мл', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-10', category: 'Кофе', title: 'Айс-латте', description: 'Освежающий латте со льдом.', weight_g: '300 мл', price: 270, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'cf-11', category: 'Кофе', title: 'Матча-латте', description: 'Японский зелёный чай матча с молоком.', weight_g: '250 мл', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-01', category: 'Авторский чай', title: 'Облепиха апельсин тимьян', description: 'Согревающий авторский чай с облепихой, апельсином и тимьяном.', weight_g: '600 мл', price: 400, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[]' },
+        { id: 'tea-02', category: 'Авторский чай', title: 'Имбирь лемонграсс мята', description: 'Пряный и освежающий чай с имбирём, лемонграссом и мятой.', weight_g: '600 мл', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-03', category: 'Авторский чай', title: 'Ягодный с мятой', description: 'Ягодный чай с прохладной мятой.', weight_g: '600 мл', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-04', category: 'Авторский чай', title: 'Гранат имбирь малина', description: 'Яркий чай с гранатом, имбирём и малиной.', weight_g: '600 мл', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-05', category: 'Авторский чай', title: 'Груша ваниль улун', description: 'Улун с грушей и ванилью.', weight_g: '600 мл', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-06', category: 'Авторский чай', title: 'Травяной чай с чабрецом', description: 'Ароматный травяной чай с чабрецом.', weight_g: '600 мл', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'tea-07', category: 'Авторский чай', title: 'Чай в ассортименте', description: 'Классический чай на выбор.', weight_g: '600 мл', price: 300, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-01', category: 'Лимонады и напитки', title: 'Груша жасмин лесная ягода', description: 'Освежающий напиток с грушей, жасмином и лесной ягодой.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-02', category: 'Лимонады и напитки', title: 'Мохито', description: 'Классический / клубничный / арбуз.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: true, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-03', category: 'Лимонады и напитки', title: 'Апельсиновый апероль', description: 'Цитрусовый освежающий напиток.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-04', category: 'Лимонады и напитки', title: 'Ягодный айс ти', description: 'Холодный ягодный чай.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-05', category: 'Лимонады и напитки', title: 'Яблоко-киви', description: 'Освежающий напиток с яблоком и киви.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-06', category: 'Лимонады и напитки', title: 'Гранат и бразильский', description: 'Напиток с гранатом и бразильским акцентом.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-07', category: 'Лимонады и напитки', title: 'Облепиха апельсин', description: 'Облепиха и апельсин.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-08', category: 'Лимонады и напитки', title: 'Ягодно-гранатовый', description: 'Ягодно-гранатовый напиток.', weight_g: '300 мл', price: 330, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[{"name":"Объём 600","price":270}]' },
+        { id: 'dr-09', category: 'Лимонады и напитки', title: 'Морс', description: 'Ягодный морс.', weight_g: '250 мл', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-10', category: 'Лимонады и напитки', title: 'Сок', description: 'Фруктовый сок.', weight_g: '250 мл', price: 100, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-11', category: 'Лимонады и напитки', title: 'Кола', description: 'Охлаждённая кола.', weight_g: '330 мл', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-12', category: 'Лимонады и напитки', title: 'Холодный чай', description: 'Освежающий холодный чай.', weight_g: '330 мл', price: 150, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-13', category: 'Лимонады и напитки', title: 'Вода', description: 'Питьевая вода.', weight_g: '500 мл', price: 100, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-14', category: 'Лимонады и напитки', title: 'Молочный коктейль', description: 'Ваниль / шоколад / клубника.', weight_g: '300 мл', price: 250, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-15', category: 'Лимонады и напитки', title: 'Пиво безалкогольное', description: 'Освежающее безалкогольное пиво.', weight_g: '500 мл', price: 350, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' },
+        { id: 'dr-16', category: 'Лимонады и напитки', title: 'Пиво тёмное', description: 'Тёмное пиво.', weight_g: '500 мл', price: 400, old_price: '', image_url: '', is_available: true, is_hit: false, modifiers_json: '[]' }
       ],
       promos: [
         { code: 'COFFEE6', description: 'Каждый 6-й кофе или авторский чай в подарок по карте гостя', discount_type: 'stamp', value: 6, is_active: true },
@@ -899,9 +886,6 @@
       'Выполнен'
     ];
 
-    /**
-     * Глобальное состояние приложения.
-     */
     const state = {
       settings: { ...FALLBACK_DATA.settings },
       menu: [...FALLBACK_DATA.menu],
@@ -953,9 +937,6 @@
         .filter(Boolean);
     }
 
-    /**
-     * Приводит значение времени из ячейки Google Таблицы (строка "10:00" или ISO Date) к формату "ЧЧ:ММ".
-     */
     function formatTimeSetting(rawVal, fallback) {
       if (rawVal === null || rawVal === undefined) return fallback;
       const str = String(rawVal).trim();
@@ -988,9 +969,6 @@
       return fallback;
     }
 
-    /**
-     * Текущее время в минутах от начала суток по часовому поясу Магнитогорска (Asia/Yekaterinburg, UTC+5).
-     */
     function getCafeCurrentMinutes() {
       try {
         const parts = new Intl.DateTimeFormat('en-GB', {
@@ -1004,16 +982,11 @@
         if (!Number.isNaN(h) && !Number.isNaN(m)) {
           return (h % 24) * 60 + m;
         }
-      } catch (e) {
-        // Резервный расчёт по локальному времени браузера
-      }
+      } catch (e) {}
       const now = new Date();
       return now.getHours() * 60 + now.getMinutes();
     }
 
-    /**
-     * Проверяет, открыто ли кафе в текущий момент (с учётом ручного статуса и часов работы).
-     */
     function isCafeOpenNow() {
       const manualStatus = String(state.settings.kitchen_status || '').trim().toLowerCase();
       if (manualStatus.includes('закрыт') || manualStatus.includes('стоп')) {
@@ -1035,9 +1008,6 @@
       return currentMin >= startMin || currentMin < endMin;
     }
 
-    /**
-     * Обновляет индикатор «Принимаем заказы / Закрыто» в шапке.
-     */
     function updateKitchenStatusIndicator() {
       const wrapperEl = document.getElementById('kitchenStatusWrapper');
       const dotEl = document.getElementById('kitchenStatusDot');
@@ -1058,15 +1028,16 @@
     }
 
     /**
-     * Загрузка настроек, меню и промокодов из Google Apps Script с быстрым кэшированием.
+     * Загрузка настроек, меню и промокодов из Google Apps Script:
+     * мгновенно показывает кэш для быстрого старта и сразу в фоне подтягивает свежие данные с сервера.
      */
-    async function loadAppData(forceRefresh = false) {
+    async function loadAppData(forceRefresh = false, skipNetworkIfFresh = false) {
       const cached = loadJson(STORAGE_KEYS.CACHE, null);
       if (cached && cached.data) {
         applyPayloadToState(cached.data);
         applyDataToUi();
         const isFresh = (Date.now() - Number(cached.timestamp || 0)) < APP_CONFIG.CACHE_TTL_MS;
-        if (!forceRefresh && isFresh) {
+        if (!forceRefresh && skipNetworkIfFresh && isFresh) {
           return;
         }
       } else {
@@ -1103,18 +1074,28 @@
       }
 
       if (Array.isArray(data.menu) && data.menu.length > 0) {
+        const fallbackWeightById = new Map(FALLBACK_DATA.menu.map(m => [m.id, m.weight_g]));
+        const fallbackWeightByTitle = new Map(FALLBACK_DATA.menu.map(m => [m.title.toLowerCase(), m.weight_g]));
+
         const normalizedMenu = data.menu
           .map((row, idx) => {
             const isAvail = row.is_available === undefined || row.is_available === ''
               ? true
               : (row.is_available === true || String(row.is_available).toLowerCase() === 'true' || row.is_available === 1);
             const isHit = row.is_hit === true || String(row.is_hit).toLowerCase() === 'true' || row.is_hit === 1;
+            const idStr = String(row.id || `item-${idx}`).trim();
+            const titleStr = String(row.title || '').trim();
+            const rawWeight = row.weight_g !== undefined ? row.weight_g : (row.weight || '');
+            const resolvedWeight = String(rawWeight || '').trim()
+              || fallbackWeightById.get(idStr)
+              || fallbackWeightByTitle.get(titleStr.toLowerCase())
+              || '';
             return {
-              id: String(row.id || `item-${idx}`).trim(),
+              id: idStr,
               category: String(row.category || 'Меню').trim(),
-              title: String(row.title || '').trim(),
+              title: titleStr,
               description: String(row.description || '').trim(),
-              weight_g: String(row.weight_g || '').trim(),
+              weight_g: resolvedWeight,
               price: parsePrice(row.price),
               old_price: row.old_price ? parsePrice(row.old_price) : '',
               image_url: String(row.image_url || '').trim(),
@@ -1167,17 +1148,9 @@
       updateLoyaltyUi();
     }
 
-    /**
-     * Адаптивный Hero-баннер по времени суток:
-     * 10:00–13:00 — утреннее меню (завтраки, сырники, вафли, кофе)
-     * 13:00–17:00 — дневное меню (горячее, супы, пицца)
-     * после 17:00 — вечернее меню (неаполитанская пицца и ужин)
-     */
     function updateTimeHeroBanner(breakfastStart, breakfastEnd) {
       const currentMin = getCafeCurrentMinutes();
-      const [bStartH, bStartM] = breakfastStart.split(':').map(Number);
       const [bEndH, bEndM] = breakfastEnd.split(':').map(Number);
-      const bStartMin = (Number.isNaN(bStartH) ? 10 : bStartH) * 60 + (Number.isNaN(bStartM) ? 0 : bStartM);
       const bEndMin = (Number.isNaN(bEndH) ? 13 : bEndH) * 60 + (Number.isNaN(bEndM) ? 0 : bEndM);
 
       const isMorning = currentMin < bEndMin;
@@ -1255,9 +1228,6 @@
       };
     }
 
-    /**
-     * Горизонтальная витрина «Выбор гостей» с живыми фото на первом экране.
-     */
     function renderFeaturedShelf() {
       const section = document.getElementById('featuredShelfSection');
       const list = document.getElementById('featuredShelfList');
@@ -1366,9 +1336,6 @@
       }
     }
 
-    /**
-     * Минималистичная иконка категории для позиций без фото (кофе, авторский чай, десерты, лимонады).
-     */
     function getCategoryBistroIcon(category) {
       const cat = String(category || '').toLowerCase();
       if (cat.includes('кофе')) {
@@ -1434,7 +1401,7 @@
           : '';
 
         const weightBadge = item.weight_g
-          ? `<span class="text-[11px] font-medium text-slate-400">${escapeHtml(item.weight_g)}</span>`
+          ? `<span class="inline-flex items-center px-2 py-0.5 rounded-md bg-stone-100 text-slate-600 text-[11px] font-semibold">${escapeHtml(item.weight_g)}</span>`
           : '';
 
         const oldPriceHtml = item.old_price && item.old_price > item.price
@@ -1445,7 +1412,6 @@
           ? `<span class="text-[10.5px] font-semibold text-pine-700">на выбор</span>`
           : '';
 
-        // Интерактивная кнопка цены или живой степпер − 1 +
         let actionControlHtml = '';
         if (modifiers.length === 0 && inCartDefault) {
           actionControlHtml = `
@@ -1524,9 +1490,6 @@
       });
     }
 
-    /**
-     * Модальное окно товара.
-     */
     function openItemModal(item) {
       state.activeItemModal = item;
       state.activeItemQty = 1;
@@ -1545,7 +1508,14 @@
       }
 
       document.getElementById('itemModalCategory').textContent = item.category;
-      document.getElementById('itemModalWeight').textContent = item.weight_g || '';
+      const modalWeightEl = document.getElementById('itemModalWeight');
+      if (item.weight_g) {
+        modalWeightEl.textContent = item.weight_g;
+        modalWeightEl.classList.remove('hidden');
+      } else {
+        modalWeightEl.textContent = '';
+        modalWeightEl.classList.add('hidden');
+      }
       document.getElementById('itemModalTitle').textContent = item.title;
       document.getElementById('itemModalDesc').textContent = item.description || '';
       document.getElementById('itemModalQty').textContent = '1';
@@ -1604,9 +1574,6 @@
       document.getElementById('confirmAddItemBtn').textContent = `Добавить • ${total} ₽`;
     }
 
-    /**
-     * Управление корзиной.
-     */
     function addToCart(item, qty, selectedModifiers) {
       const modKey = selectedModifiers.map(m => m.name).sort().join('|');
       const cartKey = `${item.id}::${modKey}`;
@@ -1654,7 +1621,6 @@
       }, 0);
       let discount = 0;
 
-      // Бонус по карте гостя (6-й напиток за наш счёт)
       const useLoyalty = document.getElementById('useLoyaltyRewardCheckbox')?.checked && state.stamps >= 5;
       if (useLoyalty) {
         const drinkItems = state.cart.filter(c => isDrinkForStamp(c.category));
@@ -1664,7 +1630,6 @@
         }
       }
 
-      // Промокод
       if (state.appliedPromo && subtotal > 0) {
         if (state.appliedPromo.discount_type === 'percent') {
           discount += Math.round((subtotal - discount) * (state.appliedPromo.value / 100));
@@ -1952,9 +1917,6 @@
       }
     }
 
-    /**
-     * Отправка заказа в Google Таблицу и сохранение в «Мои заказы».
-     */
     async function submitOrder() {
       if (state.cart.length === 0) return;
 
@@ -2027,13 +1989,11 @@
           createdOrderId = data.order_id;
         }
       } catch (e) {
-        // Сохраняем заказ локально даже при нестабильной сети
       } finally {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Оформить заказ';
       }
 
-      // Начисление / списание штампов карты гостя
       const drinksCount = state.cart
         .filter(c => isDrinkForStamp(c.category))
         .reduce((sum, c) => sum + c.qty, 0);
@@ -2046,7 +2006,6 @@
       localStorage.setItem(STORAGE_KEYS.STAMPS, String(state.stamps));
       updateLoyaltyUi();
 
-      // Сохранение в историю заказов
       const newOrderRecord = {
         order_id: createdOrderId,
         created_at: new Date().toLocaleString('ru-RU', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' }),
@@ -2059,7 +2018,6 @@
       state.orders.unshift(newOrderRecord);
       saveJson(STORAGE_KEYS.ORDERS, state.orders);
 
-      // Очистка корзины
       state.cart = [];
       state.appliedPromo = null;
       document.getElementById('promoCodeInput').value = '';
@@ -2073,9 +2031,6 @@
       openMyOrdersModal();
     }
 
-    /**
-     * Раздел «Мои заказы» и синхронизация статусов с Google Таблицей.
-     */
     function isFinalOrderStatus(status) {
       const s = String(status || '').trim().toLowerCase();
       return s === 'выполнен' || s === 'отменён' || s === 'отменен';
@@ -2210,9 +2165,6 @@
       document.getElementById('myOrdersModal').classList.add('hidden');
     }
 
-    /**
-     * Карта гостя (штампы).
-     */
     function updateLoyaltyUi() {
       const displayCount = Math.min(state.stamps, 6);
       document.getElementById('headerStampCount').textContent = `${displayCount}/6`;
@@ -2246,9 +2198,6 @@
       document.getElementById('loyaltyModal').classList.add('hidden');
     }
 
-    /**
-     * Установка PWA на главный экран.
-     */
     function setupPwaInstall() {
       const installBtn = document.getElementById('installAppBtn');
       const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
@@ -2339,9 +2288,6 @@
         .replace(/"/g, '&quot;');
     }
 
-    /**
-     * Привязка всех обработчиков событий.
-     */
     function bindEvents() {
       document.querySelectorAll('.order-type-tab').forEach(tab => {
         tab.addEventListener('click', () => {
@@ -2371,7 +2317,7 @@
         renderMenu();
       });
 
-      document.getElementById('refreshMenuBtn').addEventListener('click', () => loadAppData(true));
+      document.getElementById('refreshMenuBtn').addEventListener('click', () => loadAppData(true, false));
       document.getElementById('shareAppBtn').addEventListener('click', handleShareApp);
 
       document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
@@ -2452,17 +2398,16 @@
         }
       }, 25000);
 
-      // Тихая фоновая проверка меню, настроек и стоп-листа каждые 3.5 минуты
       state.menuPollTimer = setInterval(() => {
         if (!document.hidden) {
-          loadAppData(false);
+          loadAppData(false, true);
         }
       }, APP_CONFIG.MENU_POLL_MS);
 
       document.addEventListener('visibilitychange', () => {
         if (!document.hidden) {
           updateKitchenStatusIndicator();
-          loadAppData(false);
+          loadAppData(false, true);
           const hasActive = state.orders.some(o => !isFinalOrderStatus(o.status));
           if (hasActive) {
             refreshMyOrdersStatuses(true);
@@ -2483,7 +2428,8 @@
       setupPwaInstall();
       bindEvents();
       updateMyOrdersUi();
-      loadAppData(false);
+      // Показываем кэш мгновенно и сразу запрашиваем свежие данные с сервера
+      loadAppData(false, false);
       refreshMyOrdersStatuses(true);
     });
   </script>

@@ -717,6 +717,7 @@
       SHARE_URL: 'https://malepartus78.github.io/the-steklyashka/',
       DEFAULT_CAFE_NAME: 'The Стекляшка',
       DEFAULT_ADDRESS: 'посёлок Соты, ул. Чемпионов, 13/1',
+      DEFAULT_PHONE: '+79514585960',
       DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541',
       CACHE_TTL_MS: 3 * 60 * 1000,
     };
@@ -785,6 +786,7 @@
       settings: {
         cafe_name: 'The Стекляшка',
         address: 'посёлок Соты, ул. Чемпионов, 13/1',
+        cafe_phone: '+79514585960',
         work_start: '10:00',
         work_end: '22:00',
         breakfast_start: '10:00',
@@ -2094,9 +2096,13 @@
       }
 
       container.innerHTML = '';
+      const rawPhone = String(state.settings.cafe_phone || APP_CONFIG.DEFAULT_PHONE || '').trim();
+      const telHref = rawPhone.replace(/[^\d+]/g, '');
+
       state.orders.forEach(order => {
         const currentStatus = String(order.status || 'Новый').trim();
         const isCancelled = currentStatus.toLowerCase().includes('отмен');
+        const isFinal = isFinalOrderStatus(currentStatus);
         const stepIdx = ORDER_STATUS_STEPS.findIndex(s => s.toLowerCase() === currentStatus.toLowerCase());
 
         let progressHtml = '';
@@ -2119,6 +2125,23 @@
           `;
         }
 
+        const callActionHtml = (!isFinal && telHref)
+          ? `
+            <div class="pt-2 border-t border-stone-200/70 flex items-center justify-between gap-2">
+              <span class="text-[11px] text-slate-500">Изменить или отменить заказ:</span>
+              <a
+                href="tel:${escapeHtml(telHref)}"
+                class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-pine-50 border border-stone-200 text-pine-900 text-xs font-bold transition shrink-0"
+              >
+                <svg class="w-3.5 h-3.5 text-pine-800 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                  <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"></path>
+                </svg>
+                <span>Позвонить в кафе</span>
+              </a>
+            </div>
+          `
+          : '';
+
         const card = document.createElement('div');
         card.className = 'rounded-2xl border border-stone-200 bg-stone-50/70 p-4 space-y-3';
         card.innerHTML = `
@@ -2133,6 +2156,7 @@
           <p class="text-xs text-slate-600 leading-relaxed border-t border-stone-200/70 pt-2">
             ${escapeHtml(order.items_summary)}
           </p>
+          ${callActionHtml}
         `;
         container.appendChild(card);
       });

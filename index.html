@@ -482,7 +482,7 @@
 
           <div id="addressOrTableGroup">
             <label id="addressOrTableLabel" for="addressOrTableInput" class="block text-xs font-bold text-slate-700 mb-1">
-              Адрес в посёлке Соты *
+              Адрес *
             </label>
             <input
               id="addressOrTableInput"
@@ -1581,7 +1581,7 @@
 
       subtitle.textContent = `Способ получения: ${state.selectedOrderType}`;
       if (state.selectedOrderType === 'Доставка') {
-        label.textContent = 'Адрес в посёлке Соты *';
+        label.textContent = 'Адрес *';
         input.placeholder = 'Улица, номер дома / квартиры';
         paymentGroup.classList.remove('hidden');
         pickupGroup.classList.remove('sm:col-span-2');

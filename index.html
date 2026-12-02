@@ -154,18 +154,18 @@
         </div>
       </div>
 
-      <!-- Строка 2: Кликабельный адрес (2ГИС) и динамический статус работы кафе -->
+      <!-- Строка 2: Адрес с треугольником навигатора и динамический статус работы кафе -->
       <div class="flex items-center justify-between gap-2 text-[11px] sm:text-xs">
         <a
           id="headerAddressLink"
-          href="https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541"
+          href="https://yandex.ru/maps/?rtext=~53.374541,58.920808"
           target="_blank"
           rel="noopener noreferrer"
+          title="Построить маршрут в навигаторе"
           class="inline-flex items-center gap-1 text-slate-600 hover:text-pine-800 transition min-w-0"
         >
           <svg class="w-3.5 h-3.5 text-pine-700 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
-            <circle cx="12" cy="10" r="3"></circle>
+            <polygon points="3 11 22 2 13 21 11 13 3 11"></polygon>
           </svg>
           <span id="cafeAddressEl" class="leading-tight">посёлок Соты, ул. Чемпионов, 13/1</span>
         </a>
@@ -342,7 +342,7 @@
       </div>
     </section>
 
-    <!-- Информационный футер заведения -->
+    <!-- Компактный стеклянный подвал -->
     <footer class="glass-card rounded-3xl border border-stone-200/90 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
       <div class="space-y-1">
         <div class="text-sm font-extrabold text-slate-900">The Стекляшка</div>
@@ -707,6 +707,7 @@
       DEFAULT_ADDRESS: 'посёлок Соты, ул. Чемпионов, 13/1',
       DEFAULT_PHONE: '+79514585960',
       DEFAULT_GIS_URL: 'https://2gis.ru/magnitogorsk/geo/70000001090093936/58.920808,53.374541',
+      DEFAULT_COORDS: '53.374541, 58.920808',
       CACHE_TTL_MS: 3 * 60 * 1000,
       MENU_POLL_MS: 3.5 * 60 * 1000,
     };
@@ -1117,6 +1118,7 @@
       const cafeName = state.settings.cafe_name || APP_CONFIG.DEFAULT_CAFE_NAME;
       const address = state.settings.address || APP_CONFIG.DEFAULT_ADDRESS;
       const gisUrl = state.settings.gis_url || APP_CONFIG.DEFAULT_GIS_URL;
+      const coords = extractCoordsFromGisUrl(gisUrl) || APP_CONFIG.DEFAULT_COORDS;
       const workStart = formatTimeSetting(state.settings.work_start, '10:00');
       const workEnd = formatTimeSetting(state.settings.work_end, '22:00');
       const breakfastStart = formatTimeSetting(state.settings.breakfast_start, '10:00');
@@ -1124,8 +1126,11 @@
 
       document.getElementById('cafeNameEl').textContent = cafeName;
       document.getElementById('cafeAddressEl').textContent = address;
-      document.getElementById('headerAddressLink').href = gisUrl;
-      document.getElementById('footerGisLink').href = gisUrl;
+      document.getElementById('headerAddressLink').href = `https://yandex.ru/maps/?rtext=~${coords.replace(/\s+/g, '')}`;
+      const coordsTextEl = document.getElementById('coordsTextEl');
+      if (coordsTextEl) coordsTextEl.textContent = coords;
+      const footerGisLink = document.getElementById('footerGisLink');
+      if (footerGisLink) footerGisLink.href = gisUrl;
       document.getElementById('footerAddressEl').textContent =
         `${address} • ${workStart}–${workEnd} (завтраки ${breakfastStart}–${breakfastEnd})`;
 
@@ -2275,6 +2280,27 @@
       }
     }
 
+    function extractCoordsFromGisUrl(url) {
+      const m = String(url || '').match(/(\d{2}\.\d+),\s*(\d{2}\.\d+)/);
+      if (!m) return '';
+      const a = Number(m[1]);
+      const b = Number(m[2]);
+      // В ссылках 2ГИС сначала идёт долгота (~58.92), затем широта (~53.37) — для навигатора ставим широту первой
+      if (a > b) {
+        return `${m[2]}, ${m[1]}`;
+      }
+      return `${m[1]}, ${m[2]}`;
+    }
+
+    function handleCopyCoords() {
+      const coords = (document.getElementById('coordsTextEl')?.textContent || APP_CONFIG.DEFAULT_COORDS).trim();
+      if (copyTextFallback(coords)) {
+        showToast(`Координаты ${coords} скопированы для навигатора`, 'success');
+      } else {
+        showToast(coords, 'info');
+      }
+    }
+
     function escapeHtml(str) {
       return String(str || '')
         .replace(/&/g, '&amp;')
@@ -2392,6 +2418,7 @@
 
       document.getElementById('refreshMenuBtn').addEventListener('click', () => loadAppData(true));
       document.getElementById('shareAppBtn').addEventListener('click', handleShareApp);
+      document.getElementById('copyCoordsBtn')?.addEventListener('click', handleCopyCoords);
 
       document.getElementById('closeItemModalBtn').addEventListener('click', closeItemModal);
       document.getElementById('itemModal').addEventListener('click', (e) => {
